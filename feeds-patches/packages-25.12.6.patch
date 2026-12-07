@@ -1,3 +1,19 @@
+diff --git a/lang/python/python3-version.mk b/lang/python/python3-version.mk
+index a6aff7525656f612ca2fb4426674709fbd960cdc..a141fb1f2397dcc5fb8e2b01e3fe7e6434c8cfd0 100644
+--- a/lang/python/python3-version.mk
++++ b/lang/python/python3-version.mk
+@@ -8,9 +8,9 @@
+ # Note: keep in sync with pip
+ PYTHON3_VERSION_MAJOR:=3
+ PYTHON3_VERSION_MINOR:=13
+-PYTHON3_VERSION_MICRO:=9
++PYTHON3_VERSION_MICRO:=15
+ 
+ PYTHON3_VERSION:=$(PYTHON3_VERSION_MAJOR).$(PYTHON3_VERSION_MINOR)
+ 
+ PYTHON3_PIP_PKG_RELEASE:=1
+-PYTHON3_PIP_VERSION:=25.2
++PYTHON3_PIP_VERSION:=26.2.1
 diff --git a/lang/python/python3/Makefile b/lang/python/python3/Makefile
 index e3ac21625efdc7a574598a91b133c6689c470125..0413c241e8282478bc1f5c0bbdf7cfc69b42b15a 100644
 --- a/lang/python/python3/Makefile

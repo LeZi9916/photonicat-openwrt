@@ -46,11 +46,40 @@ index 72cc294f7895a958c08a37fdfd1fa1f34136cc9a..3ecc391d4dbd78d3ce695107f61ae032
  				},
  				cron: cronStatus?.[pkg.Name] || {
  					auto_update_enabled: false,
+diff --git a/applications/luci-app-ddns/Makefile b/applications/luci-app-ddns/Makefile
+index 176a3ffb8092b54873fb32e29d70dbe08fa3e50f..00724accd087103771aef9745b762c7d13ce896b 100644
+--- a/applications/luci-app-ddns/Makefile
++++ b/applications/luci-app-ddns/Makefile
+@@ -8,6 +8,10 @@
+ 
+ include $(TOPDIR)/rules.mk
+ 
++# Publish the local backport as a newer build of the pinned LuCI revision.
++PKG_VERSION = $(PKG_SRC_VERSION)
++PKG_RELEASE:=2
++
+ PKG_LICENSE:=Apache-2.0
+ PKG_MAINTAINER:=Ansuel Smith <ansuelsmth@gmail.com>
+ 
 diff --git a/applications/luci-app-ddns/root/usr/share/rpcd/ucode/ddns.uc b/applications/luci-app-ddns/root/usr/share/rpcd/ucode/ddns.uc
-index f8901a0a3050b35f85b04cc443f47f28e26efac3..68a74f0aa395c1378186ee39c5dd795877a04927 100644
+index f8901a0a3050b35f85b04cc443f47f28e26efac3..f6deb58950ec2a1cc41fdb3d250b3b30ad3c0020 100644
 --- a/applications/luci-app-ddns/root/usr/share/rpcd/ucode/ddns.uc
 +++ b/applications/luci-app-ddns/root/usr/share/rpcd/ucode/ddns.uc
-@@ -38,7 +38,7 @@ function trimnonewline(input) {
+@@ -17,6 +17,13 @@ const ddns_version_file = '/usr/share/ddns/version';
+ 
+ 
+ 
++function shellquote(value) {
++	if (value == null)
++		value = '';
++
++	return "'" + replace(value, "'", "'\\''") + "'";
++}
++
+ function get_dateformat() {
+ 	return uci.get('ddns', 'global', 'ddns_dateformat') || '%F %R';
+ }
+@@ -38,7 +45,7 @@ function trimnonewline(input) {
  }
  
  function get_date(seconds, format) {
@@ -131,6 +160,21 @@ index 9493c449a18879b2f6bf1f630c69d76687db3278..fdad1c811f190bed50c792398e3dfe99
  							"<br />"
  						);
  				});
+diff --git a/applications/luci-app-lxc/Makefile b/applications/luci-app-lxc/Makefile
+index 91745b596feb38ca95ecee785b0609632498d09d..ec6fed9ebc3b487510427d98618d35a92cfa287a 100644
+--- a/applications/luci-app-lxc/Makefile
++++ b/applications/luci-app-lxc/Makefile
+@@ -6,6 +6,10 @@
+ 
+ include $(TOPDIR)/rules.mk
+ 
++# Publish the local backport as a newer build of the pinned LuCI revision.
++PKG_VERSION = $(PKG_SRC_VERSION)
++PKG_RELEASE:=2
++
+ LUCI_TITLE:=LXC management Web UI
+ LUCI_DEPENDS:=@!arc +luci-base +lxc +lxc-attach +lxc-console +lxc-create +liblxc +rpcd-mod-lxc +getopt +!LXC_BUSYBOX_OPTIONS:tar
+ 
 diff --git a/applications/luci-app-lxc/root/usr/share/luci/menu.d/luci-app-lxc.json b/applications/luci-app-lxc/root/usr/share/luci/menu.d/luci-app-lxc.json
 index 0c1f9516c77a76825780adc8957649a48b9e8bc0..44c178b934fcd92075a006f43515880af500f1ce 100644
 --- a/applications/luci-app-lxc/root/usr/share/luci/menu.d/luci-app-lxc.json
@@ -347,6 +391,21 @@ index 28d7748efa2748d0f4754f20c93efc3b6cbd2e03..1f4f041c7da60886c0e8b6696632e553
 +		fs.writefile(base + lxc_name + '/config', lxc_configuration);
  		http.write('0');
  	},
+ 
+diff --git a/modules/luci-base/Makefile b/modules/luci-base/Makefile
+index 7f5d1809fbc4df656da11644c1d57bda8a2068cd..7ecc787cd248a815931a37d5736dc9afe14b7530 100644
+--- a/modules/luci-base/Makefile
++++ b/modules/luci-base/Makefile
+@@ -6,6 +6,10 @@
+ 
+ include $(TOPDIR)/rules.mk
+ 
++# Publish the local backport as a newer build of the pinned LuCI revision.
++PKG_VERSION = $(PKG_SRC_VERSION)
++PKG_RELEASE:=2
++
+ PKG_NAME:=luci-base
+ PKG_BUILD_FLAGS:=no-lto
  
 diff --git a/modules/luci-base/ucode/dispatcher.uc b/modules/luci-base/ucode/dispatcher.uc
 index 0b31a38a10e0a6642575a257aeb9430a4cd43e1d..99712b85e7bd1a22f300b00403bd66621b3d40f4 100644

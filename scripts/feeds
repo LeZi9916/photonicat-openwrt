@@ -2,6 +2,9 @@
 use Getopt::Std;
 use FindBin;
 use Cwd;
+use Digest::SHA ();
+use Fcntl qw(LOCK_EX);
+use File::Temp ();
 use lib "$FindBin::Bin";
 use metadata;
 use warnings;
@@ -93,10 +96,11 @@ sub parse_config() {
 	    die "Unable to open feeds configuration";
 }
 
-sub update_location($$)
+sub update_location($$;$)
 {
 	my $name = shift;
 	my $url  = shift;
+	my $check_only = shift;
 	my $old_url;
 
 	-d "./feeds/$name.tmp" or mkdir "./feeds/$name.tmp" or return 1;
@@ -109,7 +113,7 @@ sub update_location($$)
 
 	if( !$old_url || $old_url ne $url )
 	{
-		if( open LOC, "> ./feeds/$name.tmp/location" )
+		if( !$check_only && open LOC, "> ./feeds/$name.tmp/location" )
 		{
 			print LOC $url, "\n";
 			close LOC;
@@ -204,6 +208,89 @@ my %update_method = (
 # src-git: pull broken
 # src-cpy: broken if `basename $src` != $name
 
+sub checkout_has_patch {
+	my ($path, $commit, $patch, $digest) = @_;
+	open(my $marker, '<', "$path/.git/openwrt-feed-patch") or return 0;
+	my $applied = <$marker>;
+	return 0 unless close($marker) && defined($applied) && $applied eq "$digest\n";
+
+	open(my $refs, '-|', 'git', '-C', $path, 'rev-parse', '--revs-only',
+		'HEAD', "$commit^{commit}") or return 0;
+	my ($head, $base) = <$refs>;
+	return 0 unless close($refs) && defined($base) && $head eq $base;
+
+	return system('git', '-C', $path, 'apply', '--quiet', '--reverse', '--check', $patch) == 0;
+}
+
+sub install_feed_path {
+	my ($staging, $entry, $path, $name) = @_;
+	my $backup;
+	if (-e $path || -l $path) {
+		mkdir('.feeds-backups') or -d '.feeds-backups' or do {
+			warn "Cannot create '.feeds-backups': $!\n";
+			return 1;
+		};
+		my $backup_dir = File::Temp->newdir("$name-XXXXXX", DIR => '.feeds-backups');
+		$backup = "$backup_dir/$entry";
+		$backup_dir->unlink_on_destroy(0);
+		rename($path, $backup) or do {
+			warn "Cannot preserve '$path': $!\n";
+			return 1;
+		};
+	}
+	unless (rename("$staging/$entry", $path)) {
+		warn "Cannot install '$path': $!\n";
+		if (defined($backup) && !rename($backup, $path)) {
+			warn "Previous feed is still available at '$backup'\n";
+		}
+		return 1;
+	}
+	warn "Previous feed preserved at '$backup'\n" if defined($backup);
+	return 0;
+}
+
+sub update_patched_feed {
+	my ($method, $name, $path, $src, $commit, $patch, $link, $target) = @_;
+	my $state = "./feeds/$name.tmp";
+	my $lock;
+	open($lock, '>>', "$state/patch.lock") && flock($lock, LOCK_EX) or do {
+		warn "Cannot lock feed '$name': $!\n";
+		return 1;
+	};
+	open(my $patch_input, '<:raw', $patch) or do {
+		warn "Cannot read '$patch': $!\n";
+		return 1;
+	};
+	my $digest = Digest::SHA->new(256)->addfile($patch_input)->hexdigest;
+	close($patch_input);
+
+	my $refresh = !checkout_has_patch($path, $commit, $patch, $digest);
+	my $relink = defined($link) && (readlink($link) // '') ne $target;
+	return 0 unless $refresh || $relink;
+
+	my $staging = File::Temp->newdir("patch-XXXXXX", DIR => $state);
+	my $checkout = "$staging/checkout";
+	if ($refresh) {
+		system(sprintf($method->{'init_commit'}, $src, $checkout, $checkout,
+			$commit, $commit)) == 0 or return 1;
+		if (my $cmd = $method->{'post_update'}) {
+			system("cd '$checkout'; $cmd") == 0 or return 1;
+		}
+		system('git', '-C', $checkout, 'apply', '--whitespace=nowarn', $patch) == 0 or return 1;
+		open(my $marker, '>', "$checkout/.git/openwrt-feed-patch") or return 1;
+		print {$marker} "$digest\n";
+		close($marker) or return 1;
+	}
+	if ($relink && !symlink($target, "$staging/root")) {
+		warn "Cannot prepare feed link '$link': $!\n";
+		return 1;
+	}
+
+	return 1 if $refresh && install_feed_path($staging, 'checkout', $path, $name);
+	return 1 if $relink && install_feed_path($staging, 'root', $link, $name);
+	return 0;
+}
+
 sub update_feed_via($$$$$$$$) {
 	my $type = shift;
 	my $name = shift;
@@ -226,13 +313,15 @@ sub update_feed_via($$$$$$$$) {
 	}
 	my ($base_branch, $branch) = split(/;/, $src, 2);
 	my ($base_commit, $commit) = split(/\^/, $src, 2);
-	my $patch;
 	if (defined $flags->{'patch'}) {
-		$patch = abs_path($flags->{'patch'});
+		my $patch = abs_path($flags->{'patch'});
 		unless ($m->{'init_commit'} && $commit && defined($patch) && -f $patch) {
 			warn "Feed '$name' needs a pinned git source and a readable patch\n";
 			return 1;
 		}
+		my $target = defined($localpath_orig) ? "$safename/$flags->{'root'}" : undef;
+		return update_patched_feed($m, $name, $localpath, $base_commit, $commit,
+			$patch, $localpath_orig, $target);
 	}
 
 	if( $relocate || !$m->{'update'} || !-d "$localpath/$m->{'controldir'}" ) {
@@ -265,13 +354,6 @@ sub update_feed_via($$$$$$$$) {
 	if ($m->{'post_update'}) {
 		my $cmd = $m->{'post_update'};
 		system("cd '$localpath'; $cmd") == 0 or return 1;
-	}
-
-	if (defined $patch) {
-		my @apply = ('git', '-C', $localpath, 'apply');
-		if (system(@apply, '--quiet', '--reverse', '--check', $patch) != 0) {
-			system(@apply, '--whitespace=nowarn', $patch) == 0 or return 1;
-		}
 	}
 
 	return 0;
@@ -833,10 +915,11 @@ sub update_feed($$$$$$$)
 	my $rebase_update=shift;
 	my $stash_update=shift;
 	my $flags=shift;
-	my $force_relocate=update_location( $name, "@$src" );
+	my $patched = defined($flags->{'patch'});
+	my $force_relocate=update_location( $name, "@$src", $patched );
 	my $rv=0;
 
-	if( $force_relocate ) {
+	if( $force_relocate && !$patched ) {
 		warn "Source of feed $name has changed, replacing copy\n";
 	}
 	$update_method{$type} or do {
@@ -862,6 +945,7 @@ sub update_feed($$$$$$$)
 		warn "failed.\n";
 		return 1;
 	};
+	update_location($name, "@$src") if $patched && !$rv;
 	return $rv;
 }
 
@@ -894,8 +978,9 @@ sub update {
 	foreach my $feed (@feeds) {
 		my ($type, $name, $src, $flags) = @$feed;
 		next unless $#ARGV == -1 or $opts{a} or $argv_feeds{$name};
-		if (not $opts{i}) {
-			update_feed($type, $name, $src, $opts{f}, $opts{r}, $opts{s}, $flags) == 0 or $failed=1;
+		if (!$opts{i} && update_feed($type, $name, $src, $opts{f}, $opts{r}, $opts{s}, $flags)) {
+			$failed = 1;
+			next if defined($flags->{'patch'});
 		}
 		push @index_feeds, $name;
 	}
