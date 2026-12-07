@@ -226,6 +226,14 @@ sub update_feed_via($$$$$$$$) {
 	}
 	my ($base_branch, $branch) = split(/;/, $src, 2);
 	my ($base_commit, $commit) = split(/\^/, $src, 2);
+	my $patch;
+	if (defined $flags->{'patch'}) {
+		$patch = abs_path($flags->{'patch'});
+		unless ($m->{'init_commit'} && $commit && defined($patch) && -f $patch) {
+			warn "Feed '$name' needs a pinned git source and a readable patch\n";
+			return 1;
+		}
+	}
 
 	if( $relocate || !$m->{'update'} || !-d "$localpath/$m->{'controldir'}" ) {
 		if (defined $flags->{'root'}) {
@@ -257,6 +265,13 @@ sub update_feed_via($$$$$$$$) {
 	if ($m->{'post_update'}) {
 		my $cmd = $m->{'post_update'};
 		system("cd '$localpath'; $cmd") == 0 or return 1;
+	}
+
+	if (defined $patch) {
+		my @apply = ('git', '-C', $localpath, 'apply');
+		if (system(@apply, '--quiet', '--reverse', '--check', $patch) != 0) {
+			system(@apply, '--whitespace=nowarn', $patch) == 0 or return 1;
+		}
 	}
 
 	return 0;

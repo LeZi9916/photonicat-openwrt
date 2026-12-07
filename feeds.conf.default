@@ -1,5 +1,6 @@
-src-git packages https://github.com/photonicat/rockchip_rk3568_openwrt_packages.git;master
-src-git luci https://github.com/photonicat/rockchip_rk3568_openwrt_luci.git;openwrt-25.12
+# Keep the Photonicat feeds and apply the OpenWrt 25.12.6 backports at checkout.
+src-git --patch=feeds-patches/packages-25.12.6.patch packages https://github.com/photonicat/rockchip_rk3568_openwrt_packages.git^f49193942627e19cca84be31d0bd3f193e0d06f5
+src-git --patch=feeds-patches/luci-25.12.6.patch luci https://github.com/photonicat/rockchip_rk3568_openwrt_luci.git^110a87160c121bdc8cb0a7b7479994029feb0deb
 src-git routing https://github.com/photonicat/rockchip_rk3568_openwrt_routing.git;openwrt-25.12
 src-git telephony https://github.com/photonicat/rockchip_rk3568_openwrt_telephony.git;openwrt-25.12
 src-git video https://github.com/photonicat/rockchip_rk3568_openwrt_video.git;openwrt-25.12

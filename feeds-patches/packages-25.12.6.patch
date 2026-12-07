@@ -1,0 +1,2238 @@
+diff --git a/lang/python/python3/Makefile b/lang/python/python3/Makefile
+index e3ac21625efdc7a574598a91b133c6689c470125..0413c241e8282478bc1f5c0bbdf7cfc69b42b15a 100644
+--- a/lang/python/python3/Makefile
++++ b/lang/python/python3/Makefile
+@@ -11,12 +11,12 @@ include $(TOPDIR)/rules.mk
+ include ../python3-version.mk
+ 
+ PKG_NAME:=python3
+-PKG_RELEASE:=3
++PKG_RELEASE:=1
+ PKG_VERSION:=$(PYTHON3_VERSION).$(PYTHON3_VERSION_MICRO)
+ 
+ PKG_SOURCE:=Python-$(PKG_VERSION).tar.xz
+ PKG_SOURCE_URL:=https://www.python.org/ftp/python/$(PKG_VERSION)
+-PKG_HASH:=ed5ef34cda36cfa2f3a340f07cac7e7814f91c7f3c411f6d3562323a866c5c66
++PKG_HASH:=1e66a7945a48390ee4c2a4268a0e4185884059a13c4aab6d148aa208deea4a76
+ 
+ PKG_MAINTAINER:=Jeffery To <jeffery.to@gmail.com>, Alexandru Ardelean <ardeleanalex@gmail.com>
+ PKG_LICENSE:=Python-2.0.1 0BSD
+diff --git a/lang/python/python3/patches/003-do-not-run-compileall.patch b/lang/python/python3/patches/003-do-not-run-compileall.patch
+index b80ccac42110ca2e988e9d40d59c21938665e6ea..57cf4b87c345466802b1499a795b415d6ea40bb9 100644
+--- a/lang/python/python3/patches/003-do-not-run-compileall.patch
++++ b/lang/python/python3/patches/003-do-not-run-compileall.patch
+@@ -1,6 +1,11 @@
++From 8a4da017902d21ac6cada21a3bb23caa5b39af0b Mon Sep 17 00:00:00 2001
++From: Jeffery To <jeffery.to@gmail.com>
++Date: Fri, 12 May 2023 19:40:11 +0800
++Subject: [PATCH] Do not run compileall
++
+ --- a/Makefile.pre.in
+ +++ b/Makefile.pre.in
+-@@ -2569,6 +2569,7 @@ libinstall:	all $(srcdir)/Modules/xxmodu
++@@ -2575,6 +2575,7 @@ libinstall:	all $(srcdir)/Modules/xxmodu
+  		echo "Applying app store compliance patch"; \
+  		patch --force --reject-file "$(abs_builddir)/app-store-compliance.rej" --strip 2 --directory "$(DESTDIR)$(LIBDEST)" --input "$(abs_srcdir)/$(APP_STORE_COMPLIANCE_PATCH)" || true ; \
+  	fi
+@@ -8,7 +13,7 @@
+  	@ # Build PYC files for the 3 optimization levels (0, 1, 2)
+  	-PYTHONPATH=$(DESTDIR)$(LIBDEST) $(RUNSHARED) \
+  		$(PYTHON_FOR_BUILD) -Wi $(DESTDIR)$(LIBDEST)/compileall.py \
+-@@ -2579,6 +2580,7 @@ libinstall:	all $(srcdir)/Modules/xxmodu
++@@ -2585,6 +2586,7 @@ libinstall:	all $(srcdir)/Modules/xxmodu
+  		$(PYTHON_FOR_BUILD) -Wi $(DESTDIR)$(LIBDEST)/compileall.py \
+  		-o 0 -o 1 -o 2 $(COMPILEALL_OPTS) -d $(LIBDEST)/site-packages -f \
+  		-x badsyntax $(DESTDIR)$(LIBDEST)/site-packages
+diff --git a/lang/python/python3/patches/009-don-t-run-profile-task-during-cross-build.patch b/lang/python/python3/patches/009-don-t-run-profile-task-during-cross-build.patch
+index 907839bf9a90ef8b2b8aff3a4def8ccaf25dee29..e819d801342dc3a4a8b1438f0fac36d85e2a2f32 100644
+--- a/lang/python/python3/patches/009-don-t-run-profile-task-during-cross-build.patch
++++ b/lang/python/python3/patches/009-don-t-run-profile-task-during-cross-build.patch
+@@ -1,6 +1,11 @@
++From 97a92f2e7a77c39d087892f5c9a7350c31f3d65b Mon Sep 17 00:00:00 2001
++From: Alexandru Ardelean <alex@shruggie.ro>
++Date: Sun, 24 Nov 2024 10:59:27 +0200
++Subject: [PATCH] Do not run profile task during cross build
++
+ --- a/Makefile.pre.in
+ +++ b/Makefile.pre.in
+-@@ -746,6 +746,7 @@ profile-gen-stamp: profile-clean-stamp
++@@ -750,6 +750,7 @@ profile-gen-stamp: profile-clean-stamp
+  
+  # Run task with profile generation build to create profile information.
+  profile-run-stamp:
+@@ -8,7 +13,7 @@
+  	@echo "Running code to generate profile data (this can take a while):"
+  	# First, we need to create a clean build with profile generation
+  	# enabled.
+-@@ -759,6 +760,7 @@ profile-run-stamp:
++@@ -763,6 +764,7 @@ profile-run-stamp:
+  	# This is an expensive target to build and it does not have proper
+  	# makefile dependency information.  So, we create a "stamp" file
+  	# to record its completion and avoid re-running it.
+diff --git a/lang/python/python3/patches/025-choose-python-config-version.patch b/lang/python/python3/patches/025-choose-python-config-version.patch
+index 11310cb9176b3197ffcd162f32bdef12fa59e40b..8895b6d77a9190151c655792bda196290661a0db 100644
+--- a/lang/python/python3/patches/025-choose-python-config-version.patch
++++ b/lang/python/python3/patches/025-choose-python-config-version.patch
+@@ -1,6 +1,11 @@
++From 18330902a0ca1b162e1ae938d8024cfb7e7c524d Mon Sep 17 00:00:00 2001
++From: Jeffery To <jeffery.to@gmail.com>
++Date: Tue, 16 Feb 2021 22:23:50 +0800
++Subject: [PATCH] Choose python-config version
++
+ --- a/Makefile.pre.in
+ +++ b/Makefile.pre.in
+-@@ -2595,7 +2595,7 @@ python-config: $(srcdir)/Misc/python-con
++@@ -2601,7 +2601,7 @@ python-config: $(srcdir)/Misc/python-con
+  	@ # On Darwin, always use the python version of the script, the shell
+  	@ # version doesn't use the compiler customizations that are provided
+  	@ # in python (_osx_support.py).
+diff --git a/lang/python/python3/patches/027-fix-host-build-libressl.patch b/lang/python/python3/patches/027-fix-host-build-libressl.patch
+index 8ae457d71d544102e678bd20c17231e7f68a8289..1adab3a3dfd5c51c562e4405ba8e2dfbea14da83 100644
+--- a/lang/python/python3/patches/027-fix-host-build-libressl.patch
++++ b/lang/python/python3/patches/027-fix-host-build-libressl.patch
+@@ -1,6 +1,11 @@
++From 49e3c330d4b5e17a740bc51b7ebbb9a42c67e505 Mon Sep 17 00:00:00 2001
++From: Sean Khan <datapronix@protonmail.com>
++Date: Thu, 27 Jun 2024 22:06:30 -0400
++Subject: [PATCH] Fix host build with LibreSSL
++
+ --- a/Modules/_ssl.c
+ +++ b/Modules/_ssl.c
+-@@ -4827,7 +4827,11 @@ _ssl__SSLContext_cert_store_stats_impl(P
++@@ -4833,7 +4833,11 @@ _ssl__SSLContext_cert_store_stats_impl(P
+      int x509 = 0, crl = 0, ca = 0, i;
+  
+      store = SSL_CTX_get_cert_store(self->ctx);
+@@ -12,7 +17,7 @@
+      if (objs == NULL) {
+          PyErr_SetString(PyExc_MemoryError, "failed to query cert store");
+          return NULL;
+-@@ -4883,7 +4887,11 @@ _ssl__SSLContext_get_ca_certs_impl(PySSL
++@@ -4889,7 +4893,11 @@ _ssl__SSLContext_get_ca_certs_impl(PySSL
+      }
+  
+      store = SSL_CTX_get_cert_store(self->ctx);
+diff --git a/lang/python/python3/patches/100-test_hashlib-better-handle-support-for-SHA3.patch b/lang/python/python3/patches/100-test_hashlib-better-handle-support-for-SHA3.patch
+deleted file mode 100644
+index b051979327a1aca1400e4d0e92d26cf68f340362..0000000000000000000000000000000000000000
+--- a/lang/python/python3/patches/100-test_hashlib-better-handle-support-for-SHA3.patch
++++ /dev/null
+@@ -1,67 +0,0 @@
+-From 5ae0915cc9a314f446bf4baa3b3001253d39a158 Mon Sep 17 00:00:00 2001
+-From: Christian Marangi <ansuelsmth@gmail.com>
+-Date: Mon, 24 Nov 2025 15:51:33 +0100
+-Subject: [PATCH] test_hashlib: better handle support for SHA3
+-
+-It's possible that the SSL library supports only SHA3 algo and doesn't
+-have SHAKE one.
+-
+-The current test wrongly detect this and set both HASH and HASHXOF to
+-None expecting to have the extra SHA3 attributes present but this should
+-only be true for SHAKE algo.
+-
+-To better handle this, move the HASH condition to a dedicated try-expect
+-condition and check if HASHXOF is None in the relevant code effectively
+-checking if SHA3 is supported by the SSL library but SHAKE algo needs to
+-use the sha3module one.
+-
+-Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
+----
+- Lib/test/test_hashlib.py | 20 +++++++++++++++-----
+- 1 file changed, 15 insertions(+), 5 deletions(-)
+-
+---- a/Lib/test/test_hashlib.py
+-+++ b/Lib/test/test_hashlib.py
+-@@ -40,9 +40,13 @@ else:
+- openssl_hashlib = import_fresh_module('hashlib', fresh=['_hashlib'])
+- 
+- try:
+--    from _hashlib import HASH, HASHXOF, openssl_md_meth_names, get_fips_mode
+-+    from _hashlib import HASH
+- except ImportError:
+-     HASH = None
+-+
+-+try:
+-+    from _hashlib import HASHXOF, openssl_md_meth_names, get_fips_mode
+-+except ImportError:
+-     HASHXOF = None
+-     openssl_md_meth_names = frozenset()
+- 
+-@@ -558,9 +562,14 @@ class HashLibTestCase(unittest.TestCase)
+-         constructors = self.constructors_to_test[name]
+-         for hash_object_constructor in constructors:
+-             m = hash_object_constructor()
+--            if HASH is not None and isinstance(m, HASH):
+--                # _hashopenssl's variant does not have extra SHA3 attributes
+--                continue
+-+            if name.startswith('shake_'):
+-+                if HASHXOF is not None and isinstance(m, HASHXOF):
+-+                    # _hashopenssl's variant does not have extra SHA3 attributes
+-+                    continue
+-+            else:
+-+                if HASH is not None and isinstance(m, HASH):
+-+                    # _hashopenssl's variant does not have extra SHA3 attributes
+-+                    continue
+-             self.assertEqual(capacity + rate, 1600)
+-             self.assertEqual(m._capacity_bits, capacity)
+-             self.assertEqual(m._rate_bits, rate)
+-@@ -1057,7 +1066,8 @@ class HashLibTestCase(unittest.TestCase)
+-     def test_hash_disallow_instantiation(self):
+-         # internal types like _hashlib.HASH are not constructable
+-         support.check_disallow_instantiation(self, HASH)
+--        support.check_disallow_instantiation(self, HASHXOF)
+-+        if HASHXOF is not None:
+-+            support.check_disallow_instantiation(self, HASHXOF)
+- 
+-     def test_readonly_types(self):
+-         for algorithm, constructors in self.constructors_to_test.items():
+diff --git a/lang/python/python3/test-version.sh b/lang/python/python3/test-version.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..3a69b569d8756b9e0dbeea6279f8f799b47e0b31
+--- /dev/null
++++ b/lang/python/python3/test-version.sh
+@@ -0,0 +1,39 @@
++#!/bin/sh
++
++# shellcheck shell=busybox
++
++# PYTHON3_VERSION from python3-version.mk, for example 3.13
++PYTHON3_VERSION="${PKG_VERSION%.*}"
++
++case "$PKG_NAME" in
++python3|\
++python3-base|\
++python3-light)
++	"python$PYTHON3_VERSION" --version | grep -Fx "Python $PKG_VERSION" &&
++		python3 --version | grep -Fx "Python $PKG_VERSION"
++	;;
++
++python3-dev)
++	# python3-config prints no version, so check that it points to the
++	# headers of this version
++	"python$PYTHON3_VERSION-config" --includes |
++		grep -F -e "-I/usr/include/python$PYTHON3_VERSION" &&
++		grep '^#define PY_VERSION ' "/usr/include/python$PYTHON3_VERSION/patchlevel.h" |
++		grep -F "\"$PKG_VERSION\""
++	;;
++
++libpython3-*)
++	# The package name carries the ABI version
++	[ "$PKG_NAME" = "libpython3-$PYTHON3_VERSION" ]
++	;;
++
++python3-*)
++	# Standard library modules and -src packages ship no executables
++	exit 0
++	;;
++
++*)
++	echo "Untested package: $PKG_NAME" >&2
++	exit 1
++	;;
++esac
+diff --git a/lang/python/python3/test.sh b/lang/python/python3/test.sh
+deleted file mode 100644
+index b45e65414f7b53e731a443b16e905d648e622df6..0000000000000000000000000000000000000000
+--- a/lang/python/python3/test.sh
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#!/bin/sh
+-
+-case "$1" in
+-python3|python3-base|python3-light)
+-	python3 --version | grep -Fx "Python $2"
+-	;;
+-esac
+diff --git a/libs/c-ares/Makefile b/libs/c-ares/Makefile
+index 8e132851ed0894c0c3e17295d6a25e2d8428645a..76e2fe2d12ba9c23941efc4e9989821209a75ae5 100644
+--- a/libs/c-ares/Makefile
++++ b/libs/c-ares/Makefile
+@@ -9,12 +9,12 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=c-ares
+-PKG_VERSION:=1.34.6
++PKG_VERSION:=1.34.8
+ PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+ PKG_SOURCE_URL:=https://github.com/c-ares/c-ares/releases/download/v$(PKG_VERSION)
+-PKG_HASH:=912dd7cc3b3e8a79c52fd7fb9c0f4ecf0aaa73e45efda880266a2d6e26b84ef5
++PKG_HASH:=c222b6d681096f9444d2c4863d2c1174019e27cacca0a4a5c114d36dd7d7bf78
+ 
+ PKG_LICENSE:=MIT
+ PKG_LICENSE_FILES:=LICENSE.md
+diff --git a/libs/expat/Makefile b/libs/expat/Makefile
+index 8627cf5792d3601c22697b94cc512efb81820cfe..bbc3dfddc686ec012623f05e01f5e7e9b27dcde1 100644
+--- a/libs/expat/Makefile
++++ b/libs/expat/Makefile
+@@ -6,12 +6,12 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=expat
+-PKG_VERSION:=2.8.2
++PKG_VERSION:=2.8.4
+ PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+ PKG_SOURCE_URL:=https://github.com/libexpat/libexpat/releases/download/R_$(subst .,_,$(PKG_VERSION))
+-PKG_HASH:=ef7d1994f533c9e7343d6c19f31064fc8ebbcbcaa144be3812b4f43052a05f4c
++PKG_HASH:=b8ece2437692dad44d851c4532723390a5a330990007706be9c8d2b90d294f36
+ 
+ PKG_LICENSE:=MIT
+ PKG_LICENSE_FILES:=COPYING
+diff --git a/libs/libssh/Makefile b/libs/libssh/Makefile
+index 99ed53261061999278c0006f6b8c9bd500753c3a..eda2148bbdb4478fa1a6783706e6db22417da7e8 100644
+--- a/libs/libssh/Makefile
++++ b/libs/libssh/Makefile
+@@ -8,12 +8,12 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=libssh
+-PKG_VERSION:=0.11.3
+-PKG_RELEASE:=1
++PKG_VERSION:=0.12.2
++PKG_RELEASE:=2
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
+-PKG_SOURCE_URL:=https://www.libssh.org/files/0.11/
+-PKG_HASH:=7d8a1361bb094ec3f511964e78a5a4dba689b5986e112afabe4f4d0d6c6125c3
++PKG_SOURCE_URL:=https://www.libssh.org/files/0.12/
++PKG_HASH:=49560f677d96e3706a904ac2de1116e25f3680937d51e5c92198fcba4a1c1e9f
+ 
+ PKG_MAINTAINER:=
+ PKG_LICENSE:=LGPL-2.1-or-later BSD-2-Clause
+diff --git a/libs/libssh/patches/0001-mbedtls-Fail-ssh_crypto_init-when-the-CTR-DRBG-cannot-be-seeded.patch b/libs/libssh/patches/0001-mbedtls-Fail-ssh_crypto_init-when-the-CTR-DRBG-cannot-be-seeded.patch
+new file mode 100644
+index 0000000000000000000000000000000000000000..30d5003f868b99902a6a6ca062a7d8f2635b443b
+--- /dev/null
++++ b/libs/libssh/patches/0001-mbedtls-Fail-ssh_crypto_init-when-the-CTR-DRBG-cannot-be-seeded.patch
+@@ -0,0 +1,30 @@
++From 01141368cbab5bd54f680b12a772948bad0513f6 Mon Sep 17 00:00:00 2001
++From: Daniel Golle <daniel@makrotopia.org>
++Date: Fri, 28 Aug 2026 09:10:24 +0100
++Subject: [PATCH] mbedtls: Fail ssh_crypto_init() when the CTR-DRBG cannot be
++ seeded
++
++A failed mbedtls_ctr_drbg_seed() freed the DRBG context but still
++reported success and marked the backend initialised, leaving every
++later RNG call to operate on a freed context. Free the entropy context
++as well and return SSH_ERROR, so the failure reaches the callers.
++
++Backport of the mbedtls 3.x part of upstream master commit ac4b723c
++("mbedtls: Initial migration to PSA-Crypto API (v4)").
++
++Signed-off-by: Daniel Golle <daniel@makrotopia.org>
++---
++ src/libmbedcrypto.c | 2 ++
++ 1 file changed, 2 insertions(+)
++
++--- a/src/libmbedcrypto.c
+++++ b/src/libmbedcrypto.c
++@@ -1079,6 +1079,8 @@ int ssh_crypto_init(void)
++             &ssh_mbedtls_entropy, NULL, 0);
++     if (rc != 0) {
++         mbedtls_ctr_drbg_free(&ssh_mbedtls_ctr_drbg);
+++        mbedtls_entropy_free(&ssh_mbedtls_entropy);
+++        return SSH_ERROR;
++     }
++ 
++ #if !(defined(MBEDTLS_CHACHA20_C) && defined(MBEDTLS_POLY1305_C))
+diff --git a/libs/libssh/patches/0002-messages-Parse-the-forwarding-bind-port-as-the-uint32-it-is-on-the-wire.patch b/libs/libssh/patches/0002-messages-Parse-the-forwarding-bind-port-as-the-uint32-it-is-on-the-wire.patch
+new file mode 100644
+index 0000000000000000000000000000000000000000..078e0833ee08d25fdd4d06899e989f80d7f2b426
+--- /dev/null
++++ b/libs/libssh/patches/0002-messages-Parse-the-forwarding-bind-port-as-the-uint32-it-is-on-the-wire.patch
+@@ -0,0 +1,74 @@
++From d7111e73e0886af1f848912758285d4ac32baf45 Mon Sep 17 00:00:00 2001
++From: Daniel Golle <daniel@makrotopia.org>
++Date: Fri, 28 Aug 2026 08:38:35 +0100
++Subject: [PATCH] messages: Parse the forwarding bind port as the uint32 it is
++ on the wire
++Message-ID: <apE6-yLX4akEHi6S@makrotopia.org>
++To: libssh@libssh.org
++Cc: John Crispin <john@phrozen.org>
++
++ssh_packet_global_request() unpacked the "tcpip-forward" and
++"cancel-tcpip-forward" bind port with the "d" format directly into the
++uint16_t bind_port field. "d" stores a full uint32_t through the given
++pointer, so the two bytes following the field were overwritten and the
++field itself received only the most significant half of the value:
++zero, on big-endian platforms, for any valid port.
++
++A server offering -R forwarding on a big-endian host therefore saw
++every requested bind port as a wildcard, bound an ephemeral port
++instead of the requested one and reported success, while the client
++kept waiting on the port it had asked for, since the chosen port is
++only reported back to the client for an actual wildcard request. The
++forwarding therefore never carried a connection.
++
++Unpack into a uint32_t local and assign it to the field, as the
++direct-tcpip and forwarded-tcpip channel-open parsers already do.
++
++Signed-off-by: Daniel Golle <daniel@makrotopia.org>
++---
++Found on OpenWrt (mips_24kc, big-endian, musl), where a client's -R
++forwarding request through a libssh server bound the wrong port.
++Verified on a big-endian build: before this patch the server binds an
++ephemeral port instead of the requested one and the forwarding never
++carries a connection, with it the requested port is bound and -R
++forwarding works end to end. No changes in testsuite results.
++
++ src/messages.c | 7 +++++--
++ 1 file changed, 5 insertions(+), 2 deletions(-)
++
++--- a/src/messages.c
+++++ b/src/messages.c
++@@ -1799,6 +1799,7 @@ SSH_PACKET_CALLBACK(ssh_packet_global_re
++     ssh_message msg = NULL;
++     char *request = NULL;
++     uint8_t want_reply;
+++    uint32_t bind_port = 0;
++     int rc = SSH_PACKET_USED;
++     int r;
++ 
++@@ -1829,10 +1830,11 @@ SSH_PACKET_CALLBACK(ssh_packet_global_re
++         r = ssh_buffer_unpack(packet,
++                               "sd",
++                               &msg->global_request.bind_address,
++-                              &msg->global_request.bind_port);
+++                              &bind_port);
++         if (r != SSH_OK){
++             goto reply_with_failure;
++         }
+++        msg->global_request.bind_port = (uint16_t)bind_port;
++         msg->global_request.type = SSH_GLOBAL_REQUEST_TCPIP_FORWARD;
++         msg->global_request.want_reply = want_reply;
++ 
++@@ -1870,10 +1872,11 @@ SSH_PACKET_CALLBACK(ssh_packet_global_re
++         r = ssh_buffer_unpack(packet,
++                               "sd",
++                               &msg->global_request.bind_address,
++-                              &msg->global_request.bind_port);
+++                              &bind_port);
++         if (r != SSH_OK){
++             goto reply_with_failure;
++         }
+++        msg->global_request.bind_port = (uint16_t)bind_port;
++         msg->global_request.type = SSH_GLOBAL_REQUEST_CANCEL_TCPIP_FORWARD;
++         msg->global_request.want_reply = want_reply;
++ 
+diff --git a/libs/libssh/patches/0003-mbedtls-Guard-the-CTR-DRBG-against-use-before-it-is-seeded.patch b/libs/libssh/patches/0003-mbedtls-Guard-the-CTR-DRBG-against-use-before-it-is-seeded.patch
+new file mode 100644
+index 0000000000000000000000000000000000000000..d36ed3ad3a2600321df24e2559aefc2496ba5e54
+--- /dev/null
++++ b/libs/libssh/patches/0003-mbedtls-Guard-the-CTR-DRBG-against-use-before-it-is-seeded.patch
+@@ -0,0 +1,65 @@
++From ff41950e17c4af14369be82f64197f138977b4ac Mon Sep 17 00:00:00 2001
++From: Daniel Golle <daniel@makrotopia.org>
++Date: Fri, 28 Aug 2026 08:40:38 +0100
++Subject: [PATCH 1/2] mbedtls: Guard the CTR-DRBG against use before it is seeded
++Message-ID: <apE7dljmkHRzSCXq@makrotopia.org>
++To: libssh@libssh.org
++Cc: John Crispin <john@phrozen.org>
++
++When ssh_crypto_init() cannot seed the CTR-DRBG, typically because no
++entropy source is available, it frees the DRBG context and reports
++failure. The automatic constructor initialisation has no way to hand
++that failure to the application, so the library remains loaded with a
++zeroed DRBG context, and the first ssh_get_random() call runs
++mbedtls_ctr_drbg_random() on that zeroed context and crashes inside
++mbedtls (SIGSEGV or SIGBUS, depending on the platform). The same holds
++for any RNG use after ssh_finalize().
++
++Make ssh_mbedtls_initialized() available with mbedtls 3.x as well and
++check it in ssh_mbedtls_random() before touching the DRBG, returning
++failure exactly as the PSA (mbedtls 4.x) implementation already does.
++The callers of ssh_get_random() all handle a failure return.
++
++Signed-off-by: Daniel Golle <daniel@makrotopia.org>
++---
++ include/libssh/libmbedcrypto.h | 1 +
++ src/getrandom_mbedcrypto.c     | 3 +++
++ src/libmbedcrypto.c            | 5 +++++
++ 3 files changed, 9 insertions(+)
++
++--- a/include/libssh/libmbedcrypto.h
+++++ b/include/libssh/libmbedcrypto.h
++@@ -135,6 +135,7 @@ int ssh_mbedcry_hex2bn(bignum *dest, cha
++ 
++ mbedtls_ctr_drbg_context *ssh_get_mbedtls_ctr_drbg_context(void);
++ 
+++int ssh_mbedtls_initialized(void);
++ int ssh_mbedtls_random(void *where, int len, int strong);
++ 
++ ssh_string make_ecpoint_string(const mbedtls_ecp_group *g, const
++--- a/src/getrandom_mbedcrypto.c
+++++ b/src/getrandom_mbedcrypto.c
++@@ -32,6 +32,9 @@ int
++ ssh_mbedtls_random(void *where, int len, int strong)
++ {
++     int rc = 0;
+++    if (!ssh_mbedtls_initialized()) {
+++        return 0;
+++    }
++     if (strong) {
++         mbedtls_ctr_drbg_set_prediction_resistance(&ssh_mbedtls_ctr_drbg,
++                                                    MBEDTLS_CTR_DRBG_PR_ON);
++--- a/src/libmbedcrypto.c
+++++ b/src/libmbedcrypto.c
++@@ -60,6 +60,11 @@ int ssh_kdf(struct ssh_crypto_struct *cr
++                              key_type, output, requested_len);
++ }
++ 
+++int ssh_mbedtls_initialized(void)
+++{
+++    return libmbedcrypto_initialized;
+++}
+++
++ HMACCTX hmac_init(const void *key, size_t len, enum ssh_hmac_e type)
++ {
++     HMACCTX ctx = NULL;
+diff --git a/libs/libssh/patches/0004-init-Do-not-report-a-failed-initialisation-as-initialised.patch b/libs/libssh/patches/0004-init-Do-not-report-a-failed-initialisation-as-initialised.patch
+new file mode 100644
+index 0000000000000000000000000000000000000000..a9bdd7d07e6546358e7b5bb328e497138a092315
+--- /dev/null
++++ b/libs/libssh/patches/0004-init-Do-not-report-a-failed-initialisation-as-initialised.patch
+@@ -0,0 +1,46 @@
++From cf7f79a2f4a4dba8f9b9fa074a7171479ffa6c84 Mon Sep 17 00:00:00 2001
++From: Daniel Golle <daniel@makrotopia.org>
++Date: Fri, 28 Aug 2026 08:40:52 +0100
++Subject: [PATCH 2/2] init: Do not report a failed initialisation as initialised
++Message-ID: <apE7hG3Qwp8HsTIS@makrotopia.org>
++To: libssh@libssh.org
++Cc: John Crispin <john@phrozen.org>
++
++is_ssh_initialized() answered only whether _ssh_init() had run, not
++whether it had succeeded: the counter is incremented before anything is
++attempted and stays raised when initialisation fails (_ssh_finalize()
++relies on that to skip tearing down what was never set up). After a
++failed constructor initialisation, for example with no usable entropy
++source, the guard in ssh_connect() therefore passed and the session ran
++into the unusable crypto state instead of failing with the intended
++"Library not initialized" error.
++
++Report the library as initialised only when the recorded initialisation
++result is a success.
++
++Signed-off-by: Daniel Golle <daniel@makrotopia.org>
++---
++ src/init.c | 5 +++--
++ 1 file changed, 3 insertions(+), 2 deletions(-)
++
++--- a/src/init.c
+++++ b/src/init.c
++@@ -277,7 +277,8 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL,
++  * @internal
++  * @brief Return whether the library is initialized
++  *
++- * @returns true if the library is initialized; false otherwise.
+++ * @returns true if the library is initialized and initialization
+++ *          succeeded; false otherwise.
++  *
++  * @see ssh_init()
++  */
++@@ -286,7 +287,7 @@ bool is_ssh_initialized(void) {
++     bool is_initialized = false;
++ 
++     ssh_mutex_lock(&ssh_init_mutex);
++-    is_initialized = _ssh_initialized > 0;
+++    is_initialized = _ssh_initialized > 0 && _ssh_init_ret == 0;
++     ssh_mutex_unlock(&ssh_init_mutex);
++ 
++     return is_initialized;
+diff --git a/libs/nghttp2/Makefile b/libs/nghttp2/Makefile
+index fb90982127284f0063aef1ba5eaf339f723b685d..33697fbbd5e7b169a650f103aeeba3d43e2c08e9 100644
+--- a/libs/nghttp2/Makefile
++++ b/libs/nghttp2/Makefile
+@@ -1,12 +1,12 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=nghttp2
+-PKG_VERSION:=1.66.0
++PKG_VERSION:=1.70.0
+ PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
+ PKG_SOURCE_URL:=https://github.com/nghttp2/nghttp2/releases/download/v$(PKG_VERSION)
+-PKG_HASH:=00ba1bdf0ba2c74b2a4fe6c8b1069dc9d82f82608af24442d430df97c6f9e631
++PKG_HASH:=e05cb1388eaca3830aded4ccf20044b6e1ac1a61411dcca11b0437c4285c8bc2
+ 
+ PKG_MAINTAINER:=Hans Dedecker <dedeckeh@gmail.com>
+ PKG_LICENSE:=MIT
+diff --git a/mail/exim/Makefile b/mail/exim/Makefile
+index 5e8bd3687758e98991a00c9eb1ef8aba0ea2889d..e151a5cce2e3550396cb8845b6d80b5148afeb62 100644
+--- a/mail/exim/Makefile
++++ b/mail/exim/Makefile
+@@ -1,12 +1,12 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=exim
+-PKG_VERSION:=4.99
++PKG_VERSION:=4.100.1
+ PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
+-PKG_SOURCE_URL:=https://ftp.exim.org/pub/exim/exim4/
+-PKG_HASH:=5df38b042ffa9a9c8d31b20bc8481558070e361b06f657608622a62a327adcba
++PKG_SOURCE_URL:=https://ftp.exim.org/pub/exim/exim4/ https://ftp.exim.org/pub/exim/exim4/old/
++PKG_HASH:=e9fb41f6724a5b136d64c9d19dbc5f26494af879a3e7e3190f91639eaa79fa0d
+ PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
+ 
+ PKG_LICENSE:=GPL-2.0-or-later
+diff --git a/mail/exim/patches/030-openssl-deprecated.patch b/mail/exim/patches/030-openssl-deprecated.patch
+index cdbd18d7af7541373d17e2809ba44d3260d4c162..3980ae8a6044206d5bb34c22b32b39513f87d149 100644
+--- a/mail/exim/patches/030-openssl-deprecated.patch
++++ b/mail/exim/patches/030-openssl-deprecated.patch
+@@ -1,3 +1,10 @@
++From de9c527e9a2e5a3437b884c6f583e9dcbe15f3f8 Mon Sep 17 00:00:00 2001
++From: Rosen Penev <rosenp@gmail.com>
++Date: Sat, 20 Mar 2021 14:56:09 -0700
++Subject: [PATCH] exim: fix compilation without deprecated OpenSSL APIs
++
++Signed-off-by: Rosen Penev <rosenp@gmail.com>
++---
+ --- a/src/dane-openssl.c
+ +++ b/src/dane-openssl.c
+ @@ -1122,8 +1122,8 @@ if (dane->selectors[DANESSL_USAGE_DANE_T
+@@ -24,7 +31,7 @@
+  #include <openssl/ec.h>
+  #ifndef DISABLE_OCSP
+  # include <openssl/ocsp.h>
+-@@ -909,8 +912,9 @@ pkey = EVP_RSA_gen(2048);
++@@ -934,8 +937,9 @@ pkey = EVP_RSA_gen(2048);
+  
+  X509_set_version(x509, 2);				/* N+1 - version 3 */
+  ASN1_INTEGER_set(X509_get_serialNumber(x509), 1);
+@@ -36,7 +43,7 @@
+  X509_set_pubkey(x509, pkey);
+  
+  name = X509_get_subject_name(x509);
+-@@ -5031,8 +5035,8 @@ return string_fmt_append(g,
++@@ -5056,8 +5060,8 @@ return string_fmt_append(g,
+      "                          Runtime: %s\n"
+      "                                 : %s\n",
+  	     OPENSSL_VERSION_TEXT,
+@@ -47,7 +54,7 @@
+    /* third line is 38 characters for the %s and the line is 73 chars long;
+    the OpenSSL output includes a "built on: " prefix already. */
+  }
+-@@ -5074,8 +5078,6 @@ if (pidnow != pidlast)
++@@ -5099,8 +5103,6 @@ if (pidnow != pidlast)
+    is unique for each thread", this doesn't apparently apply across processes,
+    so our own warning from vaguely_random_number_fallback() applies here too.
+    Fix per PostgreSQL. */
+@@ -58,7 +65,7 @@
+  
+ --- a/src/tlscert-openssl.c
+ +++ b/src/tlscert-openssl.c
+-@@ -219,13 +219,13 @@ return mod ? tls_field_from_dn(cp, mod)
++@@ -221,13 +221,13 @@ return cp ? string_copy_taint(cp, GET_TA
+  uschar *
+  tls_cert_not_before(void * cert, const uschar * mod)
+  {
+diff --git a/mail/exim/patches/050-fix-crosscompile.patch b/mail/exim/patches/050-fix-crosscompile.patch
+index 67b08039f79dffab0d4df9df2236fdedb38cd472..75956b17bc38367baf393401362522dc93d28eb3 100644
+--- a/mail/exim/patches/050-fix-crosscompile.patch
++++ b/mail/exim/patches/050-fix-crosscompile.patch
+@@ -1,11 +1,43 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Daniel Golle <daniel@makrotopia.org>
++Date: Fri, 21 Aug 2026 14:40:13 +0100
++Subject: [PATCH] fix-crosscompile: use $(LD) instead of raw ld for the
++ remaining partial-link rules
++
++src/miscmods/Makefile builds dkim.o, dmarc.o/dmarc_native.o and
++sieve_filter.o by compiling several .c files separately and then
++partial-linking (`ld -r`) the resulting .o files into one. Upstream
++4.100 switched the dkim.o rule from a raw `ld -r` to `$(LD) -r`, but
++left the dmarc and sieve_filter rules using the unqualified system
++`ld`, which cannot parse the target architecture's relocations when
++cross-compiling (fails with e.g. "Relocations in generic ELF (EM:
++183)" / "file in wrong format" on non-x86_64 targets - x86_64 happens
++to build "successfully" only because the build host's own `ld`
++coincidentally still understands x86_64 relocations).
++
++Apply the same $(LD) fix consistently to both remaining rules. These
++are the only two: grepping the full pristine 4.100 source tree for
++`ld -r` turns up nothing outside src/miscmods/Makefile.
++
++Signed-off-by: Daniel Golle <daniel@makrotopia.org>
++---
+ --- a/src/miscmods/Makefile
+ +++ b/src/miscmods/Makefile
+-@@ -62,7 +62,7 @@ dkim.o:
+- 	$(FE)$(CC) -c $(CFLAGS) $(INCLUDE) pdkim.c
+- 	$(FE)$(CC) -c $(CFLAGS) $(INCLUDE) $(TLS_INCLUDE) signing.c
+- 	$(FE)mv dkim.o dkim_tmp.o
+--	$(FE)ld -r -o dkim.o $(LDFLAGS_PARTIAL) \
+-+	$(FE)$(CC) -r -o dkim.o $(LDFLAGS_PARTIAL) \
+- 		dkim_tmp.o dkim_transport.o pdkim.o signing.o
++@@ -96,7 +96,7 @@ dmarc.o dmarc_native.o:
++ 	$(FE)$(CC) -c $(CFLAGS) $(INCLUDE) $*.c
++ 	$(FE)$(CC) -c $(CFLAGS) $(INCLUDE) dmarc_common.c
++ 	$(FE)mv $@ dmarc_tmp.o
++-	$(FE)ld -r -o $@ $(LDFLAGS_PARTIAL) dmarc_tmp.o dmarc_common.o
+++	$(FE)$(LD) -r -o $@ $(LDFLAGS_PARTIAL) dmarc_tmp.o dmarc_common.o
+  
+- # Similarly, we want a single .so for the dynamic-load module
++ # dmarc_native is special in the same way as spf_perl
++ dmarc.so dmarc_native.so:
++@@ -112,7 +112,7 @@ sieve_filter.o:
++ 	$(FE)$(CC) -c $(CFLAGS) $(INCLUDE) sieve_filter_body.c
++ 	$(FE)$(CC) -c $(CFLAGS) $(INCLUDE) sieve_filter_input.c
++ 	$(FE)mv sieve_filter.o sieve_filter_tmp.o
++-	$(FE)ld -r -o sieve_filter.o $(LDFLAGS_PARTIAL) \
+++	$(FE)$(LD) -r -o sieve_filter.o $(LDFLAGS_PARTIAL) \
++ 		sieve_filter_tmp.o sieve_filter_body.o sieve_filter_input.o
++ 
++ sieve_filter.so:
+diff --git a/mail/exim/patches/100-localscan_dlopen.patch b/mail/exim/patches/100-localscan_dlopen.patch
+index a26f6a8272b4ee755310a1743a449303eb1d15b5..ea1cb0fbf08a22033aef980774a08e00d30743b8 100644
+--- a/mail/exim/patches/100-localscan_dlopen.patch
++++ b/mail/exim/patches/100-localscan_dlopen.patch
+@@ -1,3 +1,12 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Daniel Golle <daniel@makrotopia.org>
++Date: Fri, 21 Aug 2026 14:40:13 +0100
++Subject: [PATCH] localscan: allow dlopen-based local_scan() libraries
++
++From:/Date: above record who carries this patch in the feed and when
++this header was last written, not original authorship. See Author:
++below for that.
++
+ Description: Allow one to use and switch between different local_scan functions
+  without recompiling exim.
+  http://marc.merlins.org/linux/exim/files/sa-exim-current/ Original patch from
+@@ -7,10 +16,10 @@ Author: David Woodhouse, Derrick 'dman' Hudson, Marc MERLIN
+ Origin: other, http://marc.merlins.org/linux/exim/files/sa-exim-current/
+ Forwarded: https://bugs.exim.org/show_bug.cgi?id=2671
+ Last-Update: 2021-07-28
+-
++---
+ --- a/src/EDITME
+ +++ b/src/EDITME
+-@@ -998,6 +998,21 @@ HEADERS_CHARSET="ISO-8859-1"
++@@ -989,6 +989,21 @@ HEADERS_CHARSET="ISO-8859-1"
+  
+  
+  #------------------------------------------------------------------------------
+@@ -45,9 +54,9 @@ Last-Update: 2021-07-28
+  #define CONFIGURE_FILE
+ --- a/src/globals.c
+ +++ b/src/globals.c
+-@@ -120,6 +120,10 @@ int     dsn_ret                = 0;
++@@ -83,6 +83,10 @@ int     dsn_ret                = 0;
+  const pcre2_code  *regex_DSN         = NULL;
+- uschar *dsn_advertise_hosts    = NULL;
++ const uschar *dsn_advertise_hosts    = NULL;
+  
+ +#ifdef DLOPEN_LOCAL_SCAN
+ +uschar *local_scan_path        = NULL;
+@@ -58,9 +67,9 @@ Last-Update: 2021-07-28
+  BOOL    gnutls_allow_auto_pkcs11 = FALSE;
+ --- a/src/globals.h
+ +++ b/src/globals.h
+-@@ -164,6 +164,9 @@ extern int      dsn_ret;               /
++@@ -128,6 +128,9 @@ extern int      dsn_ret;               /
+  extern const pcre2_code  *regex_DSN;         /* For recognizing DSN settings */
+- extern uschar  *dsn_advertise_hosts;   /* host for which TLS is advertised */
++ extern const uschar  *dsn_advertise_hosts;   /* host for which TLS is advertised */
+  
+ +#ifdef DLOPEN_LOCAL_SCAN
+ +extern uschar *local_scan_path;        /* Path to local_scan() library */
+@@ -177,7 +186,7 @@ Last-Update: 2021-07-28
+ +local_scan_lib = dlopen(local_scan_path, RTLD_NOW);
+ +if (!local_scan_lib)
+ +  {
+-+  log_write(0, LOG_MAIN|LOG_REJECT, "local_scan() library open failed - "
+++  log_write(LOG_MAIN|LOG_REJECT, "local_scan() library open failed - "
+ +    "message temporarily rejected");
+ +  return FALSE;
+ +  }
+@@ -186,7 +195,7 @@ Last-Update: 2021-07-28
+ +if (!local_scan_version_fn)
+ +  {
+ +  dlclose(local_scan_lib);
+-+  log_write(0, LOG_MAIN|LOG_REJECT, "local_scan() library doesn't contain "
+++  log_write(LOG_MAIN|LOG_REJECT, "local_scan() library doesn't contain "
+ +    "local_scan_version_major() function - message temporarily rejected");
+ +  return FALSE;
+ +  }
+@@ -199,7 +208,7 @@ Last-Update: 2021-07-28
+ +if (!local_scan_version_fn)
+ +  {
+ +  dlclose(local_scan_lib);
+-+  log_write(0, LOG_MAIN|LOG_REJECT, "local_scan() library doesn't contain "
+++  log_write(LOG_MAIN|LOG_REJECT, "local_scan() library doesn't contain "
+ +    "local_scan_version_minor() function - message temporarily rejected");
+ +  return FALSE;
+ +  }
+@@ -213,7 +222,7 @@ Last-Update: 2021-07-28
+ +  {
+ +  dlclose(local_scan_lib);
+ +  local_scan_lib = NULL;
+-+  log_write(0, LOG_MAIN|LOG_REJECT, "local_scan() has an incompatible major"
+++  log_write(LOG_MAIN|LOG_REJECT, "local_scan() has an incompatible major"
+ +    "version number, you need to recompile your module for this version"
+ +    "of exim (The module was compiled for version %d.%d and this exim provides"
+ +    "ABI version %d.%d)", vers_maj, vers_min, LOCAL_SCAN_ABI_VERSION_MAJOR,
+@@ -224,7 +233,7 @@ Last-Update: 2021-07-28
+ +  {
+ +  dlclose(local_scan_lib);
+ +  local_scan_lib = NULL;
+-+  log_write(0, LOG_MAIN|LOG_REJECT, "local_scan() has an incompatible minor"
+++  log_write(LOG_MAIN|LOG_REJECT, "local_scan() has an incompatible minor"
+ +    "version number, you need to recompile your module for this version"
+ +    "of exim (The module was compiled for version %d.%d and this exim provides"
+ +    "ABI version %d.%d)", vers_maj, vers_min, LOCAL_SCAN_ABI_VERSION_MAJOR,
+@@ -236,7 +245,7 @@ Last-Update: 2021-07-28
+ +if (!local_scan_fn)
+ +  {
+ +  dlclose(local_scan_lib);
+-+  log_write(0, LOG_MAIN|LOG_REJECT, "local_scan() library doesn't contain "
+++  log_write(LOG_MAIN|LOG_REJECT, "local_scan() library doesn't contain "
+ +    "local_scan() function - message temporarily rejected");
+ +  return FALSE;
+ +  }
+@@ -248,15 +257,15 @@ Last-Update: 2021-07-28
+  /* End of local_scan.c */
+ --- a/src/local_scan.h
+ +++ b/src/local_scan.h
+-@@ -30,6 +30,7 @@ settings, and the store functions. */
+- 
++@@ -31,6 +31,7 @@ settings, and the store functions. */
+  #include <stdarg.h>
++ #include <stdint.h>
+  #include <sys/types.h>
+ +#pragma GCC visibility push(default)
+  #include "config.h"
+  #include "mytypes.h"
+  #include "store.h"
+-@@ -179,6 +180,9 @@ extern header_line *header_list;       /
++@@ -175,6 +176,9 @@ extern header_line *header_list;       /
+  extern BOOL    host_checking;          /* Set when checking a host */
+  extern uschar *interface_address;      /* Interface for incoming call */
+  extern int     interface_port;         /* Port number for incoming call */
+@@ -266,7 +275,7 @@ Last-Update: 2021-07-28
+  extern uschar *message_id;             /* Internal id of message being handled */
+  extern uschar *received_protocol;      /* Name of incoming protocol */
+  extern int     recipients_count;       /* Number of recipients */
+-@@ -249,5 +253,7 @@ extern pid_t    child_open_exim2_functio
++@@ -259,5 +263,7 @@ extern pid_t    child_open_exim2_functio
+  extern pid_t    child_open_function(uschar **, uschar **, int, int *, int *, BOOL, const uschar *);
+  #endif
+  
+@@ -276,7 +285,7 @@ Last-Update: 2021-07-28
+  /* End of local_scan.h */
+ --- a/src/readconf.c
+ +++ b/src/readconf.c
+-@@ -218,6 +218,9 @@ static optionlist optionlist_config[] =
++@@ -211,6 +211,9 @@ static optionlist optionlist_config[] =
+    { "local_from_prefix",        opt_stringptr,   {&local_from_prefix} },
+    { "local_from_suffix",        opt_stringptr,   {&local_from_suffix} },
+    { "local_interfaces",         opt_stringptr,   {&local_interfaces} },
+@@ -288,7 +297,7 @@ Last-Update: 2021-07-28
+  #endif
+ --- a/src/string.c
+ +++ b/src/string.c
+-@@ -459,6 +459,7 @@ return ss;
++@@ -472,6 +472,7 @@ return ss;
+  
+  #if (defined(HAVE_LOCAL_SCAN) || defined(EXPAND_DLFUNC)) \
+  	&& !defined(MACRO_PREDEF) && !defined(COMPILE_UTILITY)
+@@ -296,7 +305,7 @@ Last-Update: 2021-07-28
+  /*************************************************
+  *            Copy and save string                *
+  *************************************************/
+-@@ -504,6 +505,7 @@ string_copyn_function(const uschar * s,
++@@ -517,6 +518,7 @@ string_copyn_function(const uschar * s,
+  {
+  return string_copyn(s, n);
+  }
+diff --git a/mail/exim/patches/200-fix-build.patch b/mail/exim/patches/200-fix-build.patch
+index a08003125645f3c5d3d399e3f09c31a22169aabc..062e8b21e97f93a2e48267e50aaed0da9b548bee 100644
+--- a/mail/exim/patches/200-fix-build.patch
++++ b/mail/exim/patches/200-fix-build.patch
+@@ -1,6 +1,28 @@
++From f2763b95afc57b88dc9d494b3fbf3841ba38a314 Mon Sep 17 00:00:00 2001
++From: Daniel Golle <daniel@makrotopia.org>
++Date: Wed, 7 Sep 2022 18:24:22 +0100
++Subject: [PATCH] fix-build: avoid spurious extra vararg and a missing stdlib.h
++ include
++
++exim_nullstd() calls string_open_failed("/dev/null", NULL) - a
++variadic, format-string-checked helper - with a literal path as the
++format string and an unused NULL vararg, since the literal contains
++no conversion specifier. Use a proper "%s" format with the path as
++its argument instead, via a named devnullpath constant shared with
++the preceding open() call.
++
++local_scan.h is missing an explicit #include <stdlib.h>, relying on
++it being pulled in transitively by another header.
++
++Signed-off-by: Daniel Golle <daniel@makrotopia.org>
++---
++ src/exim.c       | 6 ++++--
++ src/local_scan.h | 1 +
++ 2 files changed, 5 insertions(+), 2 deletions(-)
++
+ --- a/src/exim.c
+ +++ b/src/exim.c
+-@@ -660,13 +660,15 @@ exim_nullstd(void)
++@@ -668,13 +668,15 @@ exim_nullstd(void)
+  {
+  int devnull = -1;
+  struct stat statbuf;
+@@ -12,7 +34,7 @@
+      {
+ -    if (devnull < 0) devnull = open("/dev/null", O_RDWR);
+ +    if (devnull < 0) devnull = open(devnullpath, O_RDWR);
+-     if (devnull < 0) log_write_die(0, LOG_MAIN, "%s",
++     if (devnull < 0) log_write_die(LOG_MAIN, "%s",
+ -      string_open_failed("/dev/null", NULL));
+ +      string_open_failed("%s", devnullpath));
+      if (devnull != i) (void)dup2(devnull, i);
+@@ -20,10 +42,10 @@
+    }
+ --- a/src/local_scan.h
+ +++ b/src/local_scan.h
+-@@ -29,6 +29,7 @@ store.c
+- settings, and the store functions. */
++@@ -30,6 +30,7 @@ settings, and the store functions. */
+  
+  #include <stdarg.h>
++ #include <stdint.h>
+ +#include <stdlib.h>
+  #include <sys/types.h>
+  #pragma GCC visibility push(default)
+diff --git a/net/bind/Makefile b/net/bind/Makefile
+index 74325e30ce917da220901e5daf20f7f3ed733b12..ec5c3cb954b0d747a778092a1effd84951df6534 100644
+--- a/net/bind/Makefile
++++ b/net/bind/Makefile
+@@ -9,7 +9,7 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=bind
+-PKG_VERSION:=9.20.23
++PKG_VERSION:=9.20.29
+ PKG_RELEASE:=1
+ USERID:=bind=57:bind=57
+ 
+@@ -22,7 +22,7 @@ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
+ PKG_SOURCE_URL:= \
+ 	https://www.mirrorservice.org/sites/ftp.isc.org/isc/bind9/$(PKG_VERSION) \
+ 	https://ftp.isc.org/isc/bind9/$(PKG_VERSION)
+-PKG_HASH:=5d4475aed3f9e500ef554b2b14d972bdb83d33de214a9b3be92918ea46908371
++PKG_HASH:=587029508b3b1b43229fae416c97e5543aba45809cefaca98a5004a02a5736c1
+ 
+ PKG_INSTALL:=1
+ PKG_BUILD_FLAGS:=no-mips16
+diff --git a/net/bind/patches/fix-usr-allow-rndc-addzone#1.patch b/net/bind/patches/fix-usr-allow-rndc-addzone#1.patch
+index 25ee1f71177c4dd015ec9be9d87426849ff5ee26..2546cd8dfb2815079f0ab2c6b22c6baa7e4ed17f 100644
+--- a/net/bind/patches/fix-usr-allow-rndc-addzone#1.patch
++++ b/net/bind/patches/fix-usr-allow-rndc-addzone#1.patch
+@@ -13,7 +13,7 @@ restore the automatic zone to the view.
+ 
+ --- a/bin/named/server.c
+ +++ b/bin/named/server.c
+-@@ -13919,6 +13919,7 @@ do_addzone(named_server_t *server, ns_cf
++@@ -13942,6 +13942,7 @@ do_addzone(named_server_t *server, ns_cf
+  	   bool redirect, isc_buffer_t **text) {
+  	isc_result_t result, tresult;
+  	dns_zone_t *zone = NULL;
+@@ -21,7 +21,7 @@ restore the automatic zone to the view.
+  	bool locked = false;
+  #ifndef HAVE_LMDB
+  	FILE *fp = NULL;
+-@@ -13937,7 +13938,13 @@ do_addzone(named_server_t *server, ns_cf
++@@ -13960,7 +13961,13 @@ do_addzone(named_server_t *server, ns_cf
+  	} else {
+  		result = dns_view_findzone(view, name, DNS_ZTFIND_EXACT, &zone);
+  		if (result == ISC_R_SUCCESS) {
+@@ -36,7 +36,7 @@ restore the automatic zone to the view.
+  		}
+  	}
+  	if (result != ISC_R_NOTFOUND) {
+-@@ -13946,6 +13953,10 @@ do_addzone(named_server_t *server, ns_cf
++@@ -13969,6 +13976,10 @@ do_addzone(named_server_t *server, ns_cf
+  
+  	isc_loopmgr_pause(named_g_loopmgr);
+  
+@@ -47,7 +47,7 @@ restore the automatic zone to the view.
+  #ifndef HAVE_LMDB
+  	/*
+  	 * Make sure we can open the configuration save file
+-@@ -14050,6 +14061,11 @@ do_addzone(named_server_t *server, ns_cf
++@@ -14073,6 +14084,11 @@ do_addzone(named_server_t *server, ns_cf
+  		/* Remove the zone from the zone table */
+  		dns_view_delzone(view, zone);
+  		goto cleanup;
+@@ -59,7 +59,7 @@ restore the automatic zone to the view.
+  	}
+  
+  	/* Flag the zone as having been added at runtime */
+-@@ -14066,6 +14082,22 @@ do_addzone(named_server_t *server, ns_cf
++@@ -14089,6 +14105,22 @@ do_addzone(named_server_t *server, ns_cf
+  
+  cleanup:
+  
+diff --git a/net/bind/test-version.sh b/net/bind/test-version.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..a6089acff7c271aa57d3d3805e46c08f92b88ca1
+--- /dev/null
++++ b/net/bind/test-version.sh
+@@ -0,0 +1,55 @@
++#!/bin/sh
++
++# shellcheck shell=busybox
++
++case "$PKG_NAME" in
++bind-check)
++	named-checkconf -v 2>&1 | grep -F "$PKG_VERSION"
++	named-checkzone -v 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++bind-client)
++	nsupdate -V 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++bind-dig)
++	dig -v 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++bind-dnssec)
++	dnssec-keygen -V 2>&1 | grep -F "$PKG_VERSION"
++	dnssec-settime -V 2>&1 | grep -F "$PKG_VERSION"
++	dnssec-signzone -V 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++bind-host)
++	host -V 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++bind-nslookup)
++	nslookup -version 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++bind-rndc)
++	rndc -help 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++bind-server)
++	named -v 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++bind-tools)
++	delv -v 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++bind-ddns-confgen|\
++bind-libs|\
++bind-server-filter-aaaa)
++	exit 0
++	;;
++
++*)
++	echo "Untested package: $PKG_NAME" >&2
++	exit 1
++	;;
++esac
+diff --git a/net/cgi-io/Makefile b/net/cgi-io/Makefile
+index e8b6d2fc8ad127277e4cfba94c38bb3c1203a016..62c00aa8d4577e701e7b30ffe26bcacfa9aac329 100644
+--- a/net/cgi-io/Makefile
++++ b/net/cgi-io/Makefile
+@@ -12,9 +12,9 @@ PKG_RELEASE:=1
+ 
+ PKG_SOURCE_PROTO:=git
+ PKG_SOURCE_URL=$(PROJECT_GIT)/project/cgi-io.git
+-PKG_SOURCE_DATE:=2026-06-28
+-PKG_SOURCE_VERSION:=7314451cb99692c0862a70c3307ee08bd2fbd9c0
+-PKG_MIRROR_HASH:=dbee2e121906bf93631f288c94ebee61f812929a03bc948c84ccea6fc4c8e333
++PKG_SOURCE_DATE:=2026-07-21
++PKG_SOURCE_VERSION:=31cb3c89f02d918d7f17bf62a80c852fc38a1ca1
++PKG_MIRROR_HASH:=ecb2ce93b5f62d9fa35ca2b514faa5ef14e462d782bc1dd0de0e4b2ecabcec71
+ CMAKE_INSTALL:=1
+ 
+ PKG_LICENSE:=GPL-2.0-or-later
+diff --git a/net/curl/Config.in b/net/curl/Config.in
+index d4a528f2ca10a521241766cab12c5673ffc0fe9e..c51db0c8bc96707889f81eb847d2569cfa8efcd4 100644
+--- a/net/curl/Config.in
++++ b/net/curl/Config.in
+@@ -124,8 +124,8 @@ config LIBCURL_CRYPTO_AUTH
+ 	bool "Enable cryptographic authentication"
+ 	default n
+ 
+-config LIBCURL_TLS_SRP
+-	bool "Enable TLS-SRP authentication"
++config LIBCURL_KERBEROS_AUTH
++	bool "Enable Kerberos authentication"
+ 	default n
+ 
+ config LIBCURL_LIBIDN2
+diff --git a/net/curl/Makefile b/net/curl/Makefile
+index 36029f1ae59ebbca915dfdc45b5968398f7b640c..52d94c44e22a79bd43dc3d826180504f799b8466 100644
+--- a/net/curl/Makefile
++++ b/net/curl/Makefile
+@@ -9,13 +9,13 @@ include $(TOPDIR)/rules.mk
+ include $(INCLUDE_DIR)/nls.mk
+ 
+ PKG_NAME:=curl
+-PKG_VERSION:=8.19.0
+-PKG_RELEASE:=2
++PKG_VERSION:=8.22.0
++PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
+ PKG_SOURCE_URL:=https://github.com/curl/curl/releases/download/curl-$(subst .,_,$(PKG_VERSION))/ \
+ 	https://curl.se/download/
+-PKG_HASH:=4eb41489790d19e190d7ac7e18e82857cdd68af8f4e66b292ced562d333f11df
++PKG_HASH:=f7ef3ae8a22e521f289803fe93543eb64c329b58aa73a9e224dfd915a2a5f4f7
+ 
+ PKG_LICENSE:=MIT
+ PKG_LICENSE_FILES:=COPYING
+@@ -62,10 +62,10 @@ PKG_CONFIG_DEPENDS:= \
+   CONFIG_LIBCURL_COOKIES \
+   CONFIG_LIBCURL_CRYPTO_AUTH \
+   CONFIG_LIBCURL_HTTP_AUTH \
++  CONFIG_LIBCURL_KERBEROS_AUTH \
+   CONFIG_LIBCURL_LIBCURL_OPTION \
+   CONFIG_LIBCURL_PROXY \
+   CONFIG_LIBCURL_THREADED_RESOLVER \
+-  CONFIG_LIBCURL_TLS_SRP \
+   CONFIG_LIBCURL_UNIX_SOCKETS \
+   CONFIG_LIBCURL_VERBOSE \
+   CONFIG_LIBCURL_NTLM \
+@@ -97,6 +97,7 @@ define Package/libcurl
+   DEPENDS:= +LIBCURL_WOLFSSL:libwolfssl +LIBCURL_OPENSSL:libopenssl +LIBCURL_GNUTLS:libgnutls +LIBCURL_MBEDTLS:libmbedtls
+   DEPENDS += +LIBCURL_ZLIB:zlib +LIBCURL_ZSTD:libzstd +LIBCURL_THREADED_RESOLVER:libpthread +LIBCURL_LDAP:libopenldap
+   DEPENDS += +LIBCURL_LIBIDN2:libidn2 +LIBCURL_SSH2:libssh2 +LIBCURL_HTTP2:libnghttp2 +LIBCURL_HTTP3:libnghttp3 +LIBCURL_HTTP3:libngtcp2 +ca-bundle
++  DEPENDS += +LIBCURL_KERBEROS_AUTH:krb5-libs
+   TITLE:=A client-side URL transfer library
+   MENU:=1
+   ABI_VERSION:=4
+@@ -139,6 +140,7 @@ CONFIGURE_ARGS += \
+ 	$(if $(CONFIG_LIBCURL_ZSTD),--with-zstd="$(STAGING_DIR)/usr",--without-zstd) \
+ 	$(if $(CONFIG_LIBCURL_HTTP2),--with-nghttp2="$(STAGING_DIR)/usr",--without-nghttp2) \
+ 	$(if $(CONFIG_LIBCURL_HTTP3),--with-nghttp3="$(STAGING_DIR)/usr" --with-ngtcp2="$(STAGING_DIR)/usr",--without-nghttp3 --without-ngtcp2) \
++	$(if $(CONFIG_LIBCURL_KERBEROS_AUTH),--with-gssapi="$(STAGING_DIR)/usr",--without-gssapi) \
+ 	\
+ 	$(call autoconf_bool,CONFIG_LIBCURL_DICT,dict) \
+ 	$(call autoconf_bool,CONFIG_LIBCURL_FILE,file) \
+@@ -162,7 +164,6 @@ CONFIGURE_ARGS += \
+ 	$(call autoconf_bool,CONFIG_LIBCURL_LIBCURL_OPTION,libcurl-option) \
+ 	$(call autoconf_bool,CONFIG_LIBCURL_PROXY,proxy) \
+ 	$(call autoconf_bool,CONFIG_LIBCURL_THREADED_RESOLVER,threaded-resolver) \
+-	$(call autoconf_bool,CONFIG_LIBCURL_TLS_SRP,tls-srp) \
+ 	$(call autoconf_bool,CONFIG_LIBCURL_UNIX_SOCKETS,unix-sockets) \
+ 	$(call autoconf_bool,CONFIG_LIBCURL_VERBOSE,verbose) \
+ 
+diff --git a/net/curl/patches/200-no_docs_tests.patch b/net/curl/patches/200-no_docs_tests.patch
+index 37eb1950787fa2f2bdd172769f671fa25b3319a4..f6dccd2c703f5f6c0c5d23c8dd3a5ce762e65b1a 100644
+--- a/net/curl/patches/200-no_docs_tests.patch
++++ b/net/curl/patches/200-no_docs_tests.patch
+@@ -1,7 +1,11 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Florian Fainelli <florian@openwrt.org>
++Date: Tue, 29 Jul 2008 10:22:38 +0000
++Subject: [PATCH] Do not compile and generate curl tests and docs
+ --- a/Makefile.am
+ +++ b/Makefile.am
+-@@ -72,7 +72,7 @@ DISTCLEANFILES = buildinfo.txt
+- bin_SCRIPTS = curl-config
++@@ -96,7 +96,7 @@ ETAGS_ARGS = $(CURL_ETAGS_FILES)
++ TAGS_DEPENDENCIES = $(CURL_ETAGS_FILES)
+  
+  SUBDIRS = lib docs src scripts
+ -DIST_SUBDIRS = $(SUBDIRS) tests projects include docs
+@@ -9,7 +13,7 @@
+  
+  pkgconfigdir = $(libdir)/pkgconfig
+  pkgconfig_DATA = libcurl.pc
+-@@ -142,12 +142,9 @@ check-docs:
++@@ -169,12 +169,9 @@ check-docs:
+  if BUILD_DOCS
+  install-data-hook:
+  	(cd include && $(MAKE) install)
+diff --git a/net/ddns-scripts/Makefile b/net/ddns-scripts/Makefile
+index 9caa77d8e2f87892b4c4db006a2ea7963bdee84a..3acba31fc69e7ca70c137c4c94f657a96600c772 100644
+--- a/net/ddns-scripts/Makefile
++++ b/net/ddns-scripts/Makefile
+@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=ddns-scripts
+ PKG_VERSION:=2.8.3
+-PKG_RELEASE:=5
++PKG_RELEASE:=6
+ 
+ PKG_LICENSE:=GPL-2.0
+ 
+diff --git a/net/ddns-scripts/files/usr/lib/ddns/dynamic_dns_functions.sh b/net/ddns-scripts/files/usr/lib/ddns/dynamic_dns_functions.sh
+index 94d3a5b8c6392083f717d8fa7be8c8a0910db46d..997cba94fb9854fcf8686feb7858996babf3077d 100644
+--- a/net/ddns-scripts/files/usr/lib/ddns/dynamic_dns_functions.sh
++++ b/net/ddns-scripts/files/usr/lib/ddns/dynamic_dns_functions.sh
+@@ -121,7 +121,11 @@ ddns_loglines=$((ddns_loglines + 1))	# correct sed handling
+ 
+ # format to show date information in log and luci-app-ddns default ISO 8601 format
+ ddns_dateformat=$(uci -q get ddns.global.ddns_dateformat) || ddns_dateformat="%F %R"
+-DATE_PROG="date +'$ddns_dateformat'"
++
++# Print the current date using the configured format.
++# Do not turn this into a command string that is run through "eval": the format
++# is read from UCI and a single quote inside it would start a new shell word.
++date_prog() { date +"$ddns_dateformat"; }
+ 
+ # USE_CURL if GNU Wget and cURL installed normally Wget is used by do_transfer()
+ # to change this use global option use_curl '1'
+@@ -1106,17 +1110,17 @@ trap_handler() {
+ 
+ 	case $1 in
+ 		 0)	if [ $__ERR -eq 0 ]; then
+-				write_log 5 "PID '$$' exit normal at $(eval $DATE_PROG)${N}"
++				write_log 5 "PID '$$' exit normal at $(date_prog)${N}"
+ 			else
+-				write_log 4 "PID '$$' exit WITH ERROR '$__ERR' at $(eval $DATE_PROG)${N}"
++				write_log 4 "PID '$$' exit WITH ERROR '$__ERR' at $(date_prog)${N}"
+ 			fi ;;
+-		 1)	write_log 6 "PID '$$' received 'SIGHUP' at $(eval $DATE_PROG)"
++		 1)	write_log 6 "PID '$$' received 'SIGHUP' at $(date_prog)"
+ 			# reload config via starting the script again
+ 			/usr/lib/ddns/dynamic_dns_updater.sh -v "0" -S "$__SECTIONID" -- start || true
+ 			exit 0 ;;	# and leave this one
+-		 2)	write_log 5 "PID '$$' terminated by 'SIGINT' at $(eval $DATE_PROG)${N}";;
+-		 3)	write_log 5 "PID '$$' terminated by 'SIGQUIT' at $(eval $DATE_PROG)${N}";;
+-		15)	write_log 5 "PID '$$' terminated by 'SIGTERM' at $(eval $DATE_PROG)${N}";;
++		 2)	write_log 5 "PID '$$' terminated by 'SIGINT' at $(date_prog)${N}";;
++		 3)	write_log 5 "PID '$$' terminated by 'SIGQUIT' at $(date_prog)${N}";;
++		15)	write_log 5 "PID '$$' terminated by 'SIGTERM' at $(date_prog)${N}";;
+ 		 *)	write_log 13 "Unhandled signal '$1' in 'trap_handler()'";;
+ 	esac
+ 
+diff --git a/net/ddns-scripts/files/usr/lib/ddns/dynamic_dns_updater.sh b/net/ddns-scripts/files/usr/lib/ddns/dynamic_dns_updater.sh
+index b01697c6d0e4db605b8292c0963f166382859ff8..0d61feca1d9a8e0d9695eb1050d653e3f8ab820d 100644
+--- a/net/ddns-scripts/files/usr/lib/ddns/dynamic_dns_updater.sh
++++ b/net/ddns-scripts/files/usr/lib/ddns/dynamic_dns_updater.sh
+@@ -174,14 +174,14 @@ ERR_LAST=$?	# save return code - equal 0 if SECTION_ID found
+ 	[ $VERBOSE -le 1 ] && VERBOSE=2		# force console out and logfile output
+ 	[ -f $LOGFILE ] && rm -f $LOGFILE	# clear logfile before first entry
+ 	write_log  7 "************ ************** ************** **************"
+-	write_log  5 "PID '$$' started at $(eval $DATE_PROG)"
++	write_log  5 "PID '$$' started at $(date_prog)"
+ 	write_log  7 "ddns version  : $VERSION"
+ 	write_log  7 "uci configuration:${N}$(uci -q show ddns | grep '=service' | sort)"
+ 	write_log 14 "Service section '$SECTION_ID' not defined"
+ }
+ 
+ write_log 7 "************ ************** ************** **************"
+-write_log 5 "PID '$$' started at $(eval $DATE_PROG)"
++write_log 5 "PID '$$' started at $(date_prog)"
+ write_log 7 "ddns version  : $VERSION"
+ write_log 7 "uci configuration:${N}$(uci -q show ddns.$SECTION_ID | sort)"
+ # write_log 7 "ddns version  : $(opkg list-installed ddns-scripts | cut -d ' ' -f 3)"
+@@ -285,8 +285,7 @@ if [ $LAST_TIME -eq 0 ]; then
+ 	write_log 7 "last update: never"
+ else
+ 	EPOCH_TIME=$(( $(date +%s) - $CURR_TIME + $LAST_TIME ))
+-	EPOCH_TIME="date -d @$EPOCH_TIME +'$ddns_dateformat'"
+-	write_log 7 "last update: $(eval $EPOCH_TIME)"
++	write_log 7 "last update: $(date -d @$EPOCH_TIME +"$ddns_dateformat")"
+ fi
+ 
+ # verify Proxy server and set environment
+@@ -309,7 +308,7 @@ ERR_LAST=$?
+ [ $use_ipv6 -eq 1 ] && expand_ipv6 "$REGISTERED_IP" REGISTERED_IP
+ 
+ # loop endlessly, checking ip every check_interval and forcing an updating once every force_interval
+-write_log 6 "Starting main loop at $(eval $DATE_PROG)"
++write_log 6 "Starting main loop at $(date_prog)"
+ while : ; do
+ 
+ 	get_current_ip CURRENT_IP		# read current IP
+@@ -396,7 +395,7 @@ while : ; do
+ 	[ $FORCE_SECONDS -eq 0 ] && write_log 6 "Configured to run once"
+ 	[ $VERBOSE -gt 1 -o $FORCE_SECONDS -eq 0 ] && exit 0
+ 
+-	write_log 6 "Rerun IP check at $(eval $DATE_PROG)"
++	write_log 6 "Rerun IP check at $(date_prog)"
+ done
+ # we should never come here there must be a programming error
+ write_log 12 "Error in 'dynamic_dns_updater.sh - program coding error"
+diff --git a/net/haproxy/Makefile b/net/haproxy/Makefile
+index 6b6b41b39e806e4648e142920a4c75523654da6b..5b353d2af3cb110b38acee4f414ce44bfc2cdb48 100644
+--- a/net/haproxy/Makefile
++++ b/net/haproxy/Makefile
+@@ -10,12 +10,12 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=haproxy
+-PKG_VERSION:=3.2.16
++PKG_VERSION:=3.2.21
+ PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+ PKG_SOURCE_URL:=https://www.haproxy.org/download/3.2/src
+-PKG_HASH:=2ed807f2a8742a4c1ec64906fe857bc53472d521aea8dcc453c82b8e5b1ecb02
++PKG_HASH:=0cb8818a26c5f888e0cb1c40f1b3acb9fb952527d1733f769ce688fedd680339
+ 
+ PKG_MAINTAINER:=Thomas Heil <heil@terminal-consulting.de>, \
+ 		Christian Lachner <gladiac@gmail.com>
+diff --git a/net/knot/Makefile b/net/knot/Makefile
+index 190f985eb11d8c4210e54364364b9214348a2b7d..4d155db26688cc947a1e27ea2c910d2fbed3c3e9 100644
+--- a/net/knot/Makefile
++++ b/net/knot/Makefile
+@@ -8,12 +8,12 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=knot
+-PKG_VERSION:=3.5.4
+-PKG_RELEASE:=2
++PKG_VERSION:=3.5.7
++PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
+ PKG_SOURCE_URL:=https://secure.nic.cz/files/knot-dns/
+-PKG_HASH:=4a0bc892dfaa5a150ff2855f0a88f2267124bc271818eae9a2b1f6da487c34e4
++PKG_HASH:=0e363e9160895e2b83d02b0a7488c3a566b605b92edac85d03be3ebce94b8214
+ 
+ PKG_MAINTAINER:=Daniel Salzman <daniel.salzman@nic.cz>
+ PKG_LICENSE:=GPL-2.0-or-later LGPL-2.0-or-later MIT ISC BSD-3-Clause
+diff --git a/net/knot/test.sh b/net/knot/test.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..cece09fad1c51c0e60929c7acb3f460a0de77f55
+--- /dev/null
++++ b/net/knot/test.sh
+@@ -0,0 +1,68 @@
++#!/bin/sh
++#
++# Functional smoke tests for the knot subpackages.
++#
++# Each test exercises a real code path (config parser, zone parser, key
++# manager init, REPL, …) rather than only checking --version, which the
++# CI infrastructure already covers via the generic version probe.
++
++set -e
++
++case "$1" in
++knot)
++	# Exercise the knotd binary's argv parser. Loads the full library
++	# closure (libknot, libdnssec, libgnutls, liburcu, …) at runtime.
++	knotd -h >/dev/null
++	;;
++
++knot-dig)
++	# Exercise kdig's CLI parser; verifies the binary and its libknot
++	# / libgnutls runtime closure load.
++	kdig -h >/dev/null
++	;;
++
++knot-host)
++	# Exercise khost's CLI parser; same shape as knot-dig but covers
++	# the khost binary's library closure.
++	khost -h >/dev/null
++	;;
++
++knot-nsupdate)
++	# Feed `quit` through the knsupdate REPL; exercises the
++	# interactive parser and libknot / libedit runtime closure.
++	printf 'quit\n' | knsupdate
++	;;
++
++knot-zonecheck)
++	# Validate a minimal zone file for example.com — exercises the
++	# zone parser and semantic-check pipeline end to end.
++	tmp=$(mktemp -d)
++	trap 'rm -rf "$tmp"' EXIT
++
++	cat > "$tmp/example.com.zone" <<'EOF'
++$ORIGIN example.com.
++$TTL 3600
++@   IN  SOA  ns1.example.com. admin.example.com. ( 1 7200 1800 1209600 3600 )
++    IN  NS   ns1.example.com.
++ns1 IN  A    192.0.2.1
++EOF
++	kzonecheck -o example.com. "$tmp/example.com.zone"
++	;;
++
++knot-keymgr)
++	# Generate a TSIG key; exercises the libdnssec / libnettle /
++	# libgnutls crypto stack.
++	keymgr -t testkey hmac-sha256 >/dev/null
++	;;
++
++knot-libs|knot-libzscanner|knot-tests)
++	# Pure-library / test-harness subpackages; the generic ELF /
++	# SONAME / linked-libraries checks already cover them.
++	;;
++
++*)
++	echo "test.sh: unknown subpackage '$1' — refusing to silently pass" >&2
++	echo "test.sh: update net/knot/test.sh to cover this subpackage" >&2
++	exit 1
++	;;
++esac
+diff --git a/net/openssh/Makefile b/net/openssh/Makefile
+index 1e0503fd039699a99d1ca01e680dd6cc878c7c17..8df170ca6e2d15d26b72eb94eab10a163d693a77 100644
+--- a/net/openssh/Makefile
++++ b/net/openssh/Makefile
+@@ -8,40 +8,38 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=openssh
+-PKG_REALVERSION:=10.3p1
+-PKG_VERSION:=10.3_p1
++PKG_REALVERSION:=10.6p1
++PKG_VERSION:=10.6_p1
+ PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_REALVERSION).tar.gz
+ PKG_SOURCE_URL:=https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/ \
+ 		https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable/
+-PKG_HASH:=56682a36bb92dcf4b4f016fd8ec8e74059b79a8de25c15d670d731e7d18e45f4
++PKG_HASH:=a9dc9565dffe8640f64d863cd29a32bc4a3dbdec0566a7fc44c5d6ee767d5f39
+ PKG_BUILD_DIR:=$(BUILD_DIR)/$(if $(BUILD_VARIANT),$(PKG_NAME)-$(BUILD_VARIANT)/)$(PKG_NAME)-$(PKG_REALVERSION)
+ 
+-PKG_LICENSE:=BSD ISC
++PKG_LICENSE:=BSD-2-Clause BSD-3-Clause ISC
+ PKG_LICENSE_FILES:=LICENCE
+ PKG_CPE_ID:=cpe:/a:openbsd:openssh
+ 
+-#While bumping new version, make sure that it works without it, so it can be removed.
+-PKG_FIXUP:=autoreconf
+ PKG_REMOVE_FILES:=
+ 
+ include $(INCLUDE_DIR)/package.mk
+ 
+ define Package/openssh/Default
+-	SECTION:=net
+-	CATEGORY:=Network
+-	DEPENDS:=
+-	TITLE:=OpenSSH
+-	MAINTAINER:=Peter Wagner <tripolar@gmx.at>
+-	URL:=https://www.openssh.com/
+-	SUBMENU:=SSH
++  SECTION:=net
++  CATEGORY:=Network
++  DEPENDS:=
++  TITLE:=OpenSSH
++  MAINTAINER:=John Audia <therealgraysky@proton.me>
++  URL:=https://www.openssh.com/
++  SUBMENU:=SSH
+ endef
+ 
+ define Package/openssh-moduli
+-	$(call Package/openssh/Default)
+-	DEPENDS+= +openssh-keygen
+-	TITLE+= moduli file
++  $(call Package/openssh/Default)
++  DEPENDS+= +openssh-keygen
++  TITLE+= moduli file
+ endef
+ 
+ define Package/openssh-moduli/description
+@@ -49,12 +47,12 @@ OpenSSH server moduli file.
+ endef
+ 
+ define Package/openssh-client
+-	$(call Package/openssh/Default)
+-	DEPENDS+= +libopenssl +zlib
+-	TITLE+= client
+-	ALTERNATIVES:=\
+-		200:/usr/bin/ssh:/usr/libexec/ssh-openssh \
+-		200:/usr/bin/scp:/usr/libexec/scp-openssh
++  $(call Package/openssh/Default)
++  DEPENDS+= +libopenssl +zlib
++  TITLE+= client
++  ALTERNATIVES:=\
++	200:/usr/bin/ssh:/usr/libexec/ssh-openssh \
++	200:/usr/bin/scp:/usr/libexec/scp-openssh
+ endef
+ 
+ define Package/openssh-client/description
+@@ -66,9 +64,9 @@ define Package/openssh-client/conffiles
+ endef
+ 
+ define Package/openssh-client-utils
+-	$(call Package/openssh/Default)
+-	DEPENDS+= +libopenssl +zlib +openssh-client +openssh-keygen
+-	TITLE+= client utilities
++  $(call Package/openssh/Default)
++  DEPENDS+= +libopenssl +zlib +openssh-client +openssh-keygen
++  TITLE+= client utilities
+ endef
+ 
+ define Package/openssh-client-utils/description
+@@ -76,10 +74,10 @@ OpenSSH client utilities.
+ endef
+ 
+ define Package/openssh-keygen
+-	$(call Package/openssh/Default)
+-	DEPENDS+= +libopenssl +zlib
+-	TITLE+= keygen
+-	ALTERNATIVES:=200:/usr/bin/ssh-keygen:/usr/libexec/ssh-keygen-openssh
++  $(call Package/openssh/Default)
++  DEPENDS+= +libopenssl +zlib
++  TITLE+= keygen
++  ALTERNATIVES:=200:/usr/bin/ssh-keygen:/usr/libexec/ssh-keygen-openssh
+ endef
+ 
+ define Package/openssh-keygen/description
+@@ -87,11 +85,11 @@ OpenSSH keygen.
+ endef
+ 
+ define Package/openssh-server
+-	$(call Package/openssh/Default)
+-	DEPENDS+= +USE_GLIBC:libcrypt-compat +libopenssl +zlib +openssh-keygen
+-	TITLE+= server
+-	USERID:=sshd=22:sshd=22
+-	VARIANT:=without-pam
++  $(call Package/openssh/Default)
++  DEPENDS+= +USE_GLIBC:libcrypt-compat +libopenssl +zlib +openssh-keygen
++  TITLE+= server
++  USERID:=sshd=22:sshd=22
++  VARIANT:=without-pam
+ endef
+ 
+ define Package/openssh-server/description
+@@ -109,11 +107,11 @@ define Package/openssh-server/conffiles
+ endef
+ 
+ define Package/openssh-server-pam
+-	$(call Package/openssh/Default)
+-	DEPENDS+= +USE_GLIBC:libcrypt-compat +libopenssl +zlib +libpthread +openssh-keygen +libpam
+-	TITLE+= server (with PAM support)
+-	VARIANT:=with-pam
+-	USERID:=sshd=22:sshd=22
++  $(call Package/openssh/Default)
++  DEPENDS+= +USE_GLIBC:libcrypt-compat +libopenssl +zlib +libpthread +openssh-keygen +libpam
++  TITLE+= server (with PAM support)
++  VARIANT:=with-pam
++  USERID:=sshd=22:sshd=22
+ endef
+ 
+ define Package/openssh-server-pam/description
+@@ -127,8 +125,8 @@ $(Package/openssh-server/conffiles)
+ endef
+ 
+ define Package/openssh-sftp-client
+-	$(call Package/openssh/Default)
+-	TITLE+= SFTP client
++  $(call Package/openssh/Default)
++  TITLE+= SFTP client
+ endef
+ 
+ define Package/openssh-sftp-client/description
+@@ -136,8 +134,8 @@ OpenSSH SFTP client.
+ endef
+ 
+ define Package/openssh-sftp-server
+-	$(call Package/openssh/Default)
+-	TITLE+= SFTP server
++  $(call Package/openssh/Default)
++  TITLE+= SFTP server
+ endef
+ 
+ define Package/openssh-sftp-server/description
+@@ -145,9 +143,9 @@ OpenSSH SFTP server.
+ endef
+ 
+ define Package/openssh-sftp-avahi-service
+-	$(call Package/openssh/Default)
+-	TITLE+= (SFTP Avahi service)
+-	DEPENDS:=+openssh-sftp-server +avahi-daemon
++  $(call Package/openssh/Default)
++  TITLE+= (SFTP Avahi service)
++  DEPENDS:=+openssh-sftp-server +avahi-daemon
+ endef
+ 
+ define Package/openssh-sftp-avahi-service/description
+@@ -160,9 +158,9 @@ define Package/openssh-sftp-avahi-service/conffiles
+ endef
+ 
+ define Package/openssh-sk-helper
+-	$(call Package/openssh/Default)
+-	DEPENDS+= +libopenssl +zlib +libfido2
+-	TITLE+= helper for FIDO U2F and FIDO2 hardware token support
++  $(call Package/openssh/Default)
++  DEPENDS+= +libopenssl +zlib +PACKAGE_openssh-sk-helper:libfido2
++  TITLE+= helper for FIDO U2F and FIDO2 hardware token support
+ endef
+ 
+ define Package/openssh-sk-helper/description
+diff --git a/net/openssh/test-version.sh b/net/openssh/test-version.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..63a9f72c7c0a698782c7fd6d47547bffcc350a0e
+--- /dev/null
++++ b/net/openssh/test-version.sh
+@@ -0,0 +1,10 @@
++#!/bin/sh
++# OpenSSH reports "10.4p1" but PKG_VERSION is "10.4_p1"; verify via ssh/sshd
++# where present and accept subpackages that ship no version-reporting binary.
++want="OpenSSH_$(echo "$2" | sed 's/_p/p/')"
++for bin in /usr/libexec/ssh-openssh /usr/sbin/sshd; do
++	[ -x "$bin" ] || continue
++	"$bin" -V 2>&1 | grep -q "$want" && exit 0
++	exit 1
++done
++exit 0
+diff --git a/net/openvpn/Config-mbedtls.in b/net/openvpn/Config-mbedtls.in
+index 7eb48416dfb437d2540a30d065a15f9a23a19c71..14b1959c42588813475264de3371d048c0bc2dc7 100644
+--- a/net/openvpn/Config-mbedtls.in
++++ b/net/openvpn/Config-mbedtls.in
+@@ -35,7 +35,7 @@ config OPENVPN_mbedtls_ENABLE_IPROUTE2
+ config OPENVPN_mbedtls_ENABLE_DCO
+ 	depends on !OPENVPN_mbedtls_ENABLE_IPROUTE2
+ 	bool "Enable support for data channel offload"
+-	default n
++	default y if !OPENVPN_mbedtls_ENABLE_IPROUTE2
+ 	help
+ 	  enable data channel offload support
+ 	  using the ovpn-dco-v2 kernel module
+diff --git a/net/openvpn/Config-openssl.in b/net/openvpn/Config-openssl.in
+index 0790bebdc5938317c41ba9709eb8b864e98c0ceb..9ff2030206265345ac2d223eb397b0d8124e632c 100644
+--- a/net/openvpn/Config-openssl.in
++++ b/net/openvpn/Config-openssl.in
+@@ -39,7 +39,7 @@ config OPENVPN_openssl_ENABLE_IPROUTE2
+ config OPENVPN_openssl_ENABLE_DCO
+ 	depends on !OPENVPN_openssl_ENABLE_IPROUTE2
+ 	bool "Enable support for data channel offload"
+-	default n
++	default y if !OPENVPN_openssl_ENABLE_IPROUTE2
+ 	help
+ 	  enable data channel offload support
+ 	  using the ovpn-dco-v2 kernel module
+diff --git a/net/openvpn/Config-wolfssl.in b/net/openvpn/Config-wolfssl.in
+index b98a30a1cb5f9b9fd8de01fff64ec852f2946c46..e3c70a51178d0cbaf75c3d01fe06a77c07ba1d1b 100644
+--- a/net/openvpn/Config-wolfssl.in
++++ b/net/openvpn/Config-wolfssl.in
+@@ -44,7 +44,7 @@ config OPENVPN_wolfssl_ENABLE_IPROUTE2
+ config OPENVPN_wolfssl_ENABLE_DCO
+ 	depends on !OPENVPN_wolfssl_ENABLE_IPROUTE2
+ 	bool "Enable support for data channel offload"
+-	default n
++	default y if !OPENVPN_wolfssl_ENABLE_IPROUTE2
+ 	select WOLFSSL_HAS_OPENVPN
+ 	help
+ 	  enable data channel offload support
+diff --git a/net/openvpn/Makefile b/net/openvpn/Makefile
+index a955810dff832e67e5fac68b1c0f521929c34b85..dd134c0d783916e740c080a04eadb6a764cb9879 100644
+--- a/net/openvpn/Makefile
++++ b/net/openvpn/Makefile
+@@ -9,14 +9,14 @@ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=openvpn
+ 
+-PKG_VERSION:=2.7.4
+-PKG_RELEASE:=2
++PKG_VERSION:=2.7.7
++PKG_RELEASE:=1
+ 
+ PKG_SOURCE_URL:=\
+ 	https://build.openvpn.net/downloads/releases/ \
+ 	https://swupdate.openvpn.net/community/releases/
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+-PKG_HASH:=18db05f3d5eee3663db1914590044e5f96ff5cd47b6e7846c6a350806c23dbce
++PKG_HASH:=3ab8f48fd6c26d49ba2333a092433949afdb5c85c0e6a1ff265784fbc04a2463
+ 
+ PKG_MAINTAINER:=
+ 
+diff --git a/net/pdns-recursor/Makefile b/net/pdns-recursor/Makefile
+index 778ec1f45451803cc31f0e7c563d6bd2c803861b..4baed3a20a9433bb9f5d47bb088e9d02673753ff 100644
+--- a/net/pdns-recursor/Makefile
++++ b/net/pdns-recursor/Makefile
+@@ -1,12 +1,12 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=pdns-recursor
+-PKG_VERSION:=5.2.5
+-PKG_RELEASE:=1
++PKG_VERSION:=5.2.13
++PKG_RELEASE:=2
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
+ PKG_SOURCE_URL:=https://downloads.powerdns.com/releases/
+-PKG_HASH:=a8a657a7abd6e9d237cdd26753f7dcf5ccd5b8c48ac8120b08d2b8d57a1d856a
++PKG_HASH:=ee0eacc776aa48ef0be92f6b910048ee8606d1715133649806356ec38fed1e86
+ 
+ PKG_MAINTAINER:=Peter van Dijk <peter.van.dijk@powerdns.com>, Remi Gacogne <remi.gacogne@powerdns.com>
+ PKG_LICENSE:=GPL-2.0-only
+diff --git a/net/pdns/Makefile b/net/pdns/Makefile
+index 32f931804cc93f3a71945eb620d0b16ab0d2d28e..2a0b5090cd39bdb38d588ee4ce4e47b06718676d 100644
+--- a/net/pdns/Makefile
++++ b/net/pdns/Makefile
+@@ -1,12 +1,14 @@
++# SPDX-License-Identifier: GPL-2.0-only
++
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=pdns
+-PKG_VERSION:=4.9.7
+-PKG_RELEASE:=1
++PKG_VERSION:=4.9.17
++PKG_RELEASE:=2
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
+ PKG_SOURCE_URL:=https://downloads.powerdns.com/releases/
+-PKG_HASH:=782875d210de20cee9f22f33ffc59ef1cdc6693c30efcb21f3ce8bf528fb09d4
++PKG_HASH:=fa20c27d754b026cb4c5c9b51c2da0d940b82a50f93f9366016b0ce9cc526a04
+ 
+ PKG_MAINTAINER:=Peter van Dijk <peter.van.dijk@powerdns.com>, Remi Gacogne <remi.gacogne@powerdns.com>
+ PKG_LICENSE:=GPL-2.0-only
+@@ -176,13 +178,13 @@ TARGET_CXX+=-std=c++17
+ CONFIGURE_ARGS+= \
+ 	--sysconfdir=/etc/powerdns \
+ 	--libdir=/usr/lib/powerdns  \
++	--with-boost=$(STAGING_DIR)/usr/include \
+ 	--with-dynmodules="$(foreach backend,$(PDNS_BACKENDS),$(if $(CONFIG_PACKAGE_pdns-backend-$(backend)),$(PDNS_BACKEND_$(backend)_LIB),))" \
+ 	--with-lua="lua" \
+ 	--with-modules="bind" \
+ 	--with-mysql-lib=$(STAGING_DIR)/usr \
+ 	--with-mysql-includes=$(STAGING_DIR)/usr \
+ 	$(if $(CONFIG_PACKAGE_pdns-tools),--enable-tools,) \
+-	--with-protobuf \
+ 	--without-libsodium \
+ 	--enable-experimental-pkcs11 \
+ 	--enable-lua-records \
+diff --git a/net/rsync/Config.in b/net/rsync/Config.in
+index 30e86261fca5aa528769df078248addd7bbfce15..91a911c13fe20c4717e0d76c43763fea54de885a 100644
+--- a/net/rsync/Config.in
++++ b/net/rsync/Config.in
+@@ -27,4 +27,9 @@ if PACKAGE_rsync
+ 		prompt "Enable xxhash, extremely fast hash"
+ 		default n
+ 
++	config RSYNC_idn
++		bool
++		prompt "Enable international domain names support"
++		default n
++
+ endif
+diff --git a/net/rsync/Makefile b/net/rsync/Makefile
+index 06be76bae963477aea1bc9698bdea9d08d010135..44344d51453e8f765f2ec180a06e3a1d51d38797 100644
+--- a/net/rsync/Makefile
++++ b/net/rsync/Makefile
+@@ -8,17 +8,17 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=rsync
+-PKG_VERSION:=3.4.3
++PKG_VERSION:=3.5.1
+ PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+ PKG_SOURCE_URL:=https://download.samba.org/pub/$(PKG_NAME)/src
+-PKG_HASH:=c72e63ca3021cbc80ba86ec30102773f4c5631fbc492b52e773b3958f82a53d3
++PKG_HASH:=c55f9c9dc10fb8bec397b399a0fdded53cc9a2d8e30891bb0d63724d25c37bef
+ 
+ PKG_MAINTAINER:=Maxim Storchak <m.storchak@gmail.com>
+ PKG_LICENSE:=GPL-3.0-or-later
+ PKG_LICENSE_FILES:=COPYING
+-PKG_CPE_ID:=cpe:/a:rsync:rsync
++PKG_CPE_ID:=cpe:/a:samba:rsync
+ 
+ PKG_INSTALL:=1
+ PKG_BUILD_PARALLEL:=1
+@@ -31,7 +31,8 @@ define Package/rsync
+   CATEGORY:=Network
+   SUBMENU:=File Transfer
+   TITLE:=an open source utility that provides fast incremental file transfer
+-  DEPENDS:=+libpopt +zlib +RSYNC_xattr:libattr +RSYNC_acl:libacl +RSYNC_zstd:libzstd +RSYNC_xxhash:libxxhash +RSYNC_lz4:liblz4 $(ICONV_DEPENDS)
++  DEPENDS:=+libpopt +zlib +RSYNC_xattr:libattr +RSYNC_acl:libacl +RSYNC_idn:libidn2 \
++	+RSYNC_zstd:libzstd +RSYNC_xxhash:libxxhash +RSYNC_lz4:liblz4 $(ICONV_DEPENDS)
+   URL:=https://rsync.samba.org/
+   MENU:=1
+ endef
+@@ -59,6 +60,7 @@ CONFIGURE_ARGS += \
+ 	--$(if $(CONFIG_RSYNC_xattr),en,dis)able-xattr-support \
+ 	--$(if $(CONFIG_RSYNC_acl),en,dis)able-acl-support \
+ 	--$(if $(CONFIG_RSYNC_xxhash),en,dis)able-xxhash \
++	--$(if $(CONFIG_RSYNC_idn),en,dis)able-idn \
+ 	$(if $(CONFIG_IPV6),,--disable-ipv6)
+ 
+ define Package/rsyncd
+diff --git a/net/rsync/test-version.sh b/net/rsync/test-version.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..73a1115715c2cbbbd557ececd9acd58137372c85
+--- /dev/null
++++ b/net/rsync/test-version.sh
+@@ -0,0 +1,19 @@
++#!/bin/sh
++
++# shellcheck shell=busybox
++
++case "$PKG_NAME" in
++rrsync|\
++rsyncd)
++	exit 0
++	;;
++
++rsync)
++	rsync --version | grep -F "$PKG_VERSION"
++	;;
++
++*)
++	echo "Untested package: $PKG_NAME" >&2
++	exit 1
++	;;
++esac
+diff --git a/net/ser2net/Makefile b/net/ser2net/Makefile
+index ff86e367b9598389323153e299e09ba24112765c..d4b63b474a790621b0b7555ef1d2c3b86739f3f9 100644
+--- a/net/ser2net/Makefile
++++ b/net/ser2net/Makefile
+@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=ser2net
+ PKG_VERSION:=4.6.2
+-PKG_RELEASE:=1
++PKG_RELEASE:=2
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+ PKG_SOURCE_URL:=@SF/ser2net
+diff --git a/net/ser2net/files/ser2net.init b/net/ser2net/files/ser2net.init
+index 5453ca380adfb135882f30fafd6e139b507703e7..8a54c96c30a07a416966c127583fc0f4bc4bf8c4 100644
+--- a/net/ser2net/files/ser2net.init
++++ b/net/ser2net/files/ser2net.init
+@@ -15,6 +15,9 @@ list_cb_append() {
+ 	local value="$1"
+ 	local sep="${3:-,}"
+ 
++	# keep only printable ASCII characters (space through ~)
++	value="$(LC_ALL=C printf '%s' "$value" | tr -cd ' -~')"
++
+ 	eval "export ${NO_EXPORT:+-n} -- \"$var=\${$var:+\${$var}\${value:+\$sep}}\$value\""
+ }
+ 
+diff --git a/net/strongswan/Makefile b/net/strongswan/Makefile
+index 2e8a0b5c8026ada719e7fff016ed2a1ead27340d..07758a2d5997d31205de33897dc15a3d72d1ff1c 100644
+--- a/net/strongswan/Makefile
++++ b/net/strongswan/Makefile
+@@ -8,12 +8,12 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=strongswan
+-PKG_VERSION:=6.0.3
++PKG_VERSION:=6.0.7
+ PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
+ PKG_SOURCE_URL:=https://download.strongswan.org/ https://download2.strongswan.org/
+-PKG_HASH:=288f2111f5c9f6ec85fc08fa835bf39232f5c4044969bb4de7b4335163b1efa9
++PKG_HASH:=e518e34e159514f4c6ba80d1f926cb151e0dd4e3a1d94213171234b8b9ae6f55
+ PKG_LICENSE:=GPL-2.0-or-later
+ PKG_MAINTAINER:=Philip Prindeville <philipp@redfish-solutions.com>, Noel Kuntze <noel.kuntze@thermi.consulting>
+ PKG_CPE_ID:=cpe:/a:strongswan:strongswan
+diff --git a/net/strongswan/files/swanctl.init b/net/strongswan/files/swanctl.init
+index 86848f0679b1da7a2e7b2f09a3493a65f30ec991..a47572bde5d9aaafd2cd640bd861ff6d2078482d 100644
+--- a/net/strongswan/files/swanctl.init
++++ b/net/strongswan/files/swanctl.init
+@@ -314,7 +314,7 @@ config_child() {
+ 	hold)
+ 		dpdaction="trap" ;;
+ 	restart)
+-		dpdaction="start" ;;
++		dpdaction="restart" ;;
+ 	trap|start)
+ 		# already using new syntax
+ 		;;
+diff --git a/net/strongswan/patches/0904-gmpdh-Plugin-that-implements-gmp-DH-functions-in-an-.patch b/net/strongswan/patches/0904-gmpdh-Plugin-that-implements-gmp-DH-functions-in-an-.patch
+index f94ca8603003805e40cdc524d1d36a46a33ce74b..1c89e5f12f0c70b0fc361e1c14eaf0fe32f1fd32 100644
+--- a/net/strongswan/patches/0904-gmpdh-Plugin-that-implements-gmp-DH-functions-in-an-.patch
++++ b/net/strongswan/patches/0904-gmpdh-Plugin-that-implements-gmp-DH-functions-in-an-.patch
+@@ -18,7 +18,7 @@ Subject: [PATCH 904/904] gmpdh: Plugin that implements gmp DH functions in an
+ 
+ --- a/configure.ac
+ +++ b/configure.ac
+-@@ -141,6 +141,7 @@ ARG_ENABL_SET([fips-prf],       [enable
++@@ -142,6 +142,7 @@ ARG_ENABL_SET([fips-prf],       [enable
+  ARG_ENABL_SET([gcm],            [enable the GCM AEAD wrapper crypto plugin.])
+  ARG_ENABL_SET([gcrypt],         [enables the libgcrypt plugin.])
+  ARG_ENABL_SET([gmp],            [enable GNU MP (libgmp) based crypto implementation plugin.])
+@@ -26,15 +26,15 @@ Subject: [PATCH 904/904] gmpdh: Plugin that implements gmp DH functions in an
+  ARG_ENABL_SET([curve25519],     [enable Curve25519 Diffie-Hellman plugin.])
+  ARG_ENABL_SET([hmac],           [enable HMAC crypto implementation plugin.])
+  ARG_DISBL_SET([kdf],            [disable KDF (prf+) implementation plugin.])
+-@@ -1577,6 +1578,7 @@ ADD_PLUGIN([pkcs8],                [s ch
+- ADD_PLUGIN([af-alg],               [s charon pki scripts medsrv attest nm cmd aikgen])
++@@ -1586,6 +1587,7 @@ ADD_PLUGIN([pkcs8],                [s ch
++ ADD_PLUGIN([af-alg],               [s charon swanctl pki scripts medsrv attest nm cmd aikgen])
+  ADD_PLUGIN([fips-prf],             [s charon nm cmd])
+- ADD_PLUGIN([gmp],                  [s charon pki scripts manager medsrv attest nm cmd aikgen fuzz])
++ ADD_PLUGIN([gmp],                  [s charon swanctl pki scripts manager medsrv attest nm cmd aikgen fc])
+ +ADD_PLUGIN([gmpdh],                [s charon pki scripts manager medsrv attest nm cmd aikgen])
+- ADD_PLUGIN([curve25519],           [s charon pki scripts nm cmd])
++ ADD_PLUGIN([curve25519],           [s charon swanctl pki scripts nm cmd])
+  ADD_PLUGIN([agent],                [s charon nm cmd])
+  ADD_PLUGIN([keychain],             [s charon cmd])
+-@@ -1716,6 +1718,7 @@ AM_CONDITIONAL(USE_SHA3, test x$sha3 = x
++@@ -1727,6 +1729,7 @@ AM_CONDITIONAL(USE_SHA3, test x$sha3 = x
+  AM_CONDITIONAL(USE_MGF1, test x$mgf1 = xtrue)
+  AM_CONDITIONAL(USE_FIPS_PRF, test x$fips_prf = xtrue)
+  AM_CONDITIONAL(USE_GMP, test x$gmp = xtrue)
+@@ -42,7 +42,7 @@ Subject: [PATCH 904/904] gmpdh: Plugin that implements gmp DH functions in an
+  AM_CONDITIONAL(USE_CURVE25519, test x$curve25519 = xtrue)
+  AM_CONDITIONAL(USE_RDRAND, test x$rdrand = xtrue)
+  AM_CONDITIONAL(USE_AESNI, test x$aesni = xtrue)
+-@@ -1993,6 +1996,7 @@ AC_CONFIG_FILES([
++@@ -2018,6 +2021,7 @@ AC_CONFIG_FILES([
+  	src/libstrongswan/plugins/mgf1/Makefile
+  	src/libstrongswan/plugins/fips_prf/Makefile
+  	src/libstrongswan/plugins/gmp/Makefile
+@@ -52,7 +52,7 @@ Subject: [PATCH 904/904] gmpdh: Plugin that implements gmp DH functions in an
+  	src/libstrongswan/plugins/aesni/Makefile
+ --- a/src/libstrongswan/Makefile.am
+ +++ b/src/libstrongswan/Makefile.am
+-@@ -361,6 +361,13 @@ if MONOLITHIC
++@@ -362,6 +362,13 @@ if MONOLITHIC
+  endif
+  endif
+  
+diff --git a/net/strongswan/patches/0905-wolfssl-Adapt-to-removed-ML-KEM-header.patch b/net/strongswan/patches/0905-wolfssl-Adapt-to-removed-ML-KEM-header.patch
+new file mode 100644
+index 0000000000000000000000000000000000000000..c6431cde959347c443ce9a8a7af998bef633927b
+--- /dev/null
++++ b/net/strongswan/patches/0905-wolfssl-Adapt-to-removed-ML-KEM-header.patch
+@@ -0,0 +1,24 @@
++From 98b133c54c5e3f66f46a5bb11c9b09d06fdc8469 Mon Sep 17 00:00:00 2001
++From: Tobias Brunner <tobias@strongswan.org>
++Date: Fri, 26 Jun 2026 08:10:16 +0200
++Subject: [PATCH] wolfssl: Adapt to removed ML-KEM header
++
++The mlkem.h header that mainly defined aliases for the old wc_Kyber* API
++has been removed and its contents moved to the wc_mlkem.h header.
++---
++ src/libstrongswan/plugins/wolfssl/wolfssl_kem.c | 3 ---
++ 1 file changed, 3 deletions(-)
++
++--- a/src/libstrongswan/plugins/wolfssl/wolfssl_kem.c
+++++ b/src/libstrongswan/plugins/wolfssl/wolfssl_kem.c
++@@ -25,10 +25,7 @@
++ 
++ #ifdef WOLFSSL_HAVE_MLKEM
++ 
++-#include <wolfssl/wolfcrypt/mlkem.h>
++-#ifdef WOLFSSL_WC_MLKEM
++ #include <wolfssl/wolfcrypt/wc_mlkem.h>
++-#endif
++ 
++ typedef struct private_key_exchange_t private_key_exchange_t;
++ 
+diff --git a/net/strongswan/test-version.sh b/net/strongswan/test-version.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..a93f0aee4d2b2ee28649d4476265454e9b48df88
+--- /dev/null
++++ b/net/strongswan/test-version.sh
+@@ -0,0 +1,118 @@
++#!/bin/sh
++
++# shellcheck shell=busybox
++
++case "$PKG_NAME" in
++strongswan-charon-cmd)
++	charon-cmd --version 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++strongswan-ipsec)
++	ipsec --version 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++strongswan-pki)
++	pki --help 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++strongswan-swanctl)
++	# --version is trying to connect to something
++	swanctl --help 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++strongswan|\
++strongswan-charon|\
++strongswan-default|\
++strongswan-full|\
++strongswan-gencerts|\
++strongswan-isakmp|\
++strongswan-libtls|\
++strongswan-minimal|\
++strongswan-mod-addrblock|\
++strongswan-mod-aes|\
++strongswan-mod-af-alg|\
++strongswan-mod-agent|\
++strongswan-mod-attr|\
++strongswan-mod-attr-sql|\
++strongswan-mod-blowfish|\
++strongswan-mod-ccm|\
++strongswan-mod-chapoly|\
++strongswan-mod-cmac|\
++strongswan-mod-connmark|\
++strongswan-mod-constraints|\
++strongswan-mod-coupling|\
++strongswan-mod-ctr|\
++strongswan-mod-curl|\
++strongswan-mod-curve25519|\
++strongswan-mod-des|\
++strongswan-mod-dhcp|\
++strongswan-mod-dnskey|\
++strongswan-mod-drbg|\
++strongswan-mod-duplicheck|\
++strongswan-mod-eap-dynamic|\
++strongswan-mod-eap-identity|\
++strongswan-mod-eap-md5|\
++strongswan-mod-eap-mschapv2|\
++strongswan-mod-eap-radius|\
++strongswan-mod-eap-tls|\
++strongswan-mod-farp|\
++strongswan-mod-fips-prf|\
++strongswan-mod-forecast|\
++strongswan-mod-gcm|\
++strongswan-mod-gcrypt|\
++strongswan-mod-gmp|\
++strongswan-mod-gmpdh|\
++strongswan-mod-ha|\
++strongswan-mod-hmac|\
++strongswan-mod-kdf|\
++strongswan-mod-kernel-libipsec|\
++strongswan-mod-kernel-netlink|\
++strongswan-mod-ldap|\
++strongswan-mod-led|\
++strongswan-mod-load-tester|\
++strongswan-mod-lookip|\
++strongswan-mod-md4|\
++strongswan-mod-md5|\
++strongswan-mod-mgf1|\
++strongswan-mod-mysql|\
++strongswan-mod-openssl|\
++strongswan-mod-pem|\
++strongswan-mod-pgp|\
++strongswan-mod-pkcs1|\
++strongswan-mod-pkcs11|\
++strongswan-mod-pkcs12|\
++strongswan-mod-pkcs7|\
++strongswan-mod-pkcs8|\
++strongswan-mod-pubkey|\
++strongswan-mod-random|\
++strongswan-mod-rc2|\
++strongswan-mod-resolve|\
++strongswan-mod-revocation|\
++strongswan-mod-sha1|\
++strongswan-mod-sha2|\
++strongswan-mod-sha3|\
++strongswan-mod-smp|\
++strongswan-mod-socket-default|\
++strongswan-mod-socket-dynamic|\
++strongswan-mod-sql|\
++strongswan-mod-sqlite|\
++strongswan-mod-sshkey|\
++strongswan-mod-stroke|\
++strongswan-mod-test-vectors|\
++strongswan-mod-unity|\
++strongswan-mod-updown|\
++strongswan-mod-vici|\
++strongswan-mod-whitelist|\
++strongswan-mod-wolfssl|\
++strongswan-mod-x509|\
++strongswan-mod-xauth-eap|\
++strongswan-mod-xauth-generic|\
++strongswan-mod-xcbc)
++	exit 0
++	;;
++
++*)
++	echo "Untested package: $PKG_NAME" >&2
++	exit 1
++	;;
++esac
+diff --git a/net/tor/Makefile b/net/tor/Makefile
+index c1dac1c82af2947bdc878fca59a02c579f034697..d39a3f73d6c69cb3cb6e62bfcb1af83ca4fd3e98 100644
+--- a/net/tor/Makefile
++++ b/net/tor/Makefile
+@@ -8,13 +8,13 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=tor
+-PKG_VERSION:=0.4.9.10
++PKG_VERSION:=0.4.9.13
+ PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+ PKG_SOURCE_URL:=https://dist.torproject.org/ \
+ 	https://archive.torproject.org/tor-package-archive
+-PKG_HASH:=dfee904eae8fc38a2e3b351154f8ac0fca2a6649038f1a7e6a59461de57da47f
++PKG_HASH:=5e748d3272cdf44a7d7741173f371c8def3d96eecb77e93c89c50663ce9cc792
+ PKG_MAINTAINER:=Rui Salvaterra <rsalvaterra@gmail.com>
+ PKG_LICENSE:=BSD-3-Clause
+ PKG_LICENSE_FILES:=LICENSE
+diff --git a/net/tor/test-version.sh b/net/tor/test-version.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..3d575a6eb320cc1fe5bc685960fed52c27f0b632
+--- /dev/null
++++ b/net/tor/test-version.sh
+@@ -0,0 +1,28 @@
++#!/bin/sh
++
++# shellcheck shell=busybox
++
++case "$PKG_NAME" in
++tor|tor-basic)
++	tor --version | grep -F "$PKG_VERSION"
++	;;
++
++tor-gencert)
++	# Do not provide version information
++	exit 0
++	;;
++
++tor-resolve)
++	tor-resolve --version | grep -F "$PKG_VERSION"
++	;;
++
++tor-geoip)
++	# Databases
++	exit 0
++	;;
++
++*)
++	echo "Untested package: $PKG_NAME" >&2
++	exit 1
++	;;
++esac
+diff --git a/net/unbound/Makefile b/net/unbound/Makefile
+index 708d0705071c113665f1fd49ccfffc6b1149a4a5..8f3caf70c6292dc10f01e8277166d2403bedf15b 100644
+--- a/net/unbound/Makefile
++++ b/net/unbound/Makefile
+@@ -8,12 +8,12 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=unbound
+-PKG_VERSION:=1.25.1
+-PKG_RELEASE:=1
++PKG_VERSION:=1.26.1
++PKG_RELEASE:=2
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+ PKG_SOURCE_URL:=https://nlnetlabs.nl/downloads/unbound
+-PKG_HASH:=0fe8b6277b0959cfd17562debac0aa5f71e0b02dc4ffa9c60271c583edab586f
++PKG_HASH:=35a6dc0e425a9282c3426d9a3043144011bf0534aed4b73ab62c52aee0af1503
+ 
+ PKG_MAINTAINER:=Eric Luehrsen <ericluehrsen@gmail.com>
+ PKG_LICENSE:=BSD-3-Clause
+diff --git a/net/unbound/files/root.key b/net/unbound/files/root.key
+index 2de0b624605012b5dc3b45e1d17de18ab0c692b9..1d7d2f0936eaf4318773d7ab36387dd0bd76f49d 100644
+--- a/net/unbound/files/root.key
++++ b/net/unbound/files/root.key
+@@ -1,3 +1,3 @@
+-. IN DS 19036 8 2 49AAC11D7B6F6446702E54A1607371607A1A41855200FD2CE1CDDE32F24E8FB5
+ . IN DS 20326 8 2 E06D44B80B8F1D39A95C0B0D7C65D08458E880409BBC683457104237C7F8EC8D
++. IN DS 38696 8 2 683D2D0ACB8C9B712A1948B27F741219298D0A450D612C483AF444A4C0FB2B16
+ 
+diff --git a/net/unbound/patches/010-configure-uname.patch b/net/unbound/patches/010-configure-uname.patch
+index 1787fe612a40fb67e5d61b9c9eed6a35c93abd27..d615965058c9c73f04de1bb3741fd2256b3d480d 100644
+--- a/net/unbound/patches/010-configure-uname.patch
++++ b/net/unbound/patches/010-configure-uname.patch
+@@ -3,7 +3,7 @@ Fix cross compile errors by inserting an environment variable for the
+ target. Use "uname" on host only if "UNAME" variable is empty.
+ --- a/configure.ac
+ +++ b/configure.ac
+-@@ -984,7 +984,7 @@ if test x_$ub_test_python != x_no; then
++@@ -987,7 +987,7 @@ if test x_$ub_test_python != x_no; then
+     fi
+  fi
+  
+diff --git a/net/unbound/test-version.sh b/net/unbound/test-version.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..6e0d085d78997b40bf19c5b7b974fd3803fd441f
+--- /dev/null
++++ b/net/unbound/test-version.sh
+@@ -0,0 +1,29 @@
++#!/bin/sh
++
++# shellcheck shell=busybox
++
++case "$PKG_NAME" in
++libunbound)
++	exit 0
++	;;
++
++unbound-anchor|\
++unbound-checkconf|\
++unbound-control|\
++unbound-host)
++	$PKG_NAME -h 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++unbound-control-setup)
++	exit 0
++	;;
++
++unbound-daemon)
++	unbound -V 2>&1 | grep -F "$PKG_VERSION"
++	;;
++
++*)
++	echo "Untested package: $PKG_NAME" >&2
++	exit 1
++	;;
++esac
+diff --git a/net/unbound/test.sh b/net/unbound/test.sh
+new file mode 100644
+index 0000000000000000000000000000000000000000..b3a3db3e72d77e328678f64da9b32ac566910612
+--- /dev/null
++++ b/net/unbound/test.sh
+@@ -0,0 +1,40 @@
++#!/bin/sh
++
++case "$1" in
++unbound-daemon)
++	[ -f /etc/unbound/unbound.conf ] || { echo "FAIL: /etc/unbound/unbound.conf not installed"; exit 1; }
++	;;
++
++libunbound)
++	ls /usr/lib/libunbound.so.* > /dev/null
++	;;
++
++unbound-anchor)
++	[ -x /usr/sbin/unbound-anchor ] || { echo "FAIL: unbound-anchor not executable"; exit 1; }
++	unbound-anchor -h 2>&1 | grep -qi "unbound\|anchor\|usage\|option"
++	;;
++
++unbound-checkconf)
++	[ -x /usr/sbin/unbound-checkconf ] || { echo "FAIL: unbound-checkconf not executable"; exit 1; }
++	unbound-checkconf -h 2>&1 | grep -qi "unbound\|usage\|option\|config"
++	;;
++
++unbound-control)
++	[ -x /usr/sbin/unbound-control ] || { echo "FAIL: unbound-control not executable"; exit 1; }
++	unbound-control -h 2>&1 | grep -qi "unbound\|usage\|option"
++	;;
++
++unbound-control-setup)
++	# Shell script — no version string; just verify it is installed
++	[ -x /usr/sbin/unbound-control-setup ] || {
++		echo "FAIL: unbound-control-setup not executable"
++		exit 1
++	}
++	grep -q "openssl\|unbound" /usr/sbin/unbound-control-setup
++	;;
++
++unbound-host)
++	[ -x /usr/sbin/unbound-host ] || { echo "FAIL: unbound-host not executable"; exit 1; }
++	unbound-host -h 2>&1 | grep -qi "unbound\|usage\|option"
++	;;
++esac
+diff --git a/utils/xz/Makefile b/utils/xz/Makefile
+index f325c31fcc016973c52abe0f7eb3f754f4987664..752580930df9e58396a675ef22439c12061fb52c 100644
+--- a/utils/xz/Makefile
++++ b/utils/xz/Makefile
+@@ -9,13 +9,13 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=xz
+-PKG_VERSION:=5.8.1
++PKG_VERSION:=5.8.3
+ PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
+ PKG_SOURCE_URL:=https://github.com/tukaani-project/xz/releases/download/v$(PKG_VERSION) \
+ 		@SF/lzmautils
+-PKG_HASH:=5965c692c4c8800cd4b33ce6d0f6ac9ac9d6ab227b17c512b6561bce4f08d47e
++PKG_HASH:=33bf69c0d6c698e83a68f77e6c1f465778e418ca0b3d59860d3ab446f4ac99a6
+ 
+ PKG_MAINTAINER:=
+ PKG_LICENSE:=Public-Domain LGPL-2.1-or-later 0BSD

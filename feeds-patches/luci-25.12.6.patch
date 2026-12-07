@@ -1,0 +1,382 @@
+diff --git a/applications/luci-app-adblock-fast/Makefile b/applications/luci-app-adblock-fast/Makefile
+index ef393b50b42827be11b62981365965796ca77a66..d1ca89d284f8bd7e7a548d1b9ea084e6ee3c0850 100644
+--- a/applications/luci-app-adblock-fast/Makefile
++++ b/applications/luci-app-adblock-fast/Makefile
+@@ -7,7 +7,7 @@ PKG_NAME:=luci-app-adblock-fast
+ PKG_LICENSE:=AGPL-3.0-or-later
+ PKG_MAINTAINER:=Stan Grishin <stangri@melmac.ca>
+ PKG_VERSION:=1.2.2
+-PKG_RELEASE:=16
++PKG_RELEASE:=17
+ 
+ LUCI_TITLE:=AdBlock-Fast Web UI
+ LUCI_URL:=https://github.com/mossdef-org/luci-app-adblock-fast/
+diff --git a/applications/luci-app-adblock-fast/htdocs/luci-static/resources/adblock-fast/status.js b/applications/luci-app-adblock-fast/htdocs/luci-static/resources/adblock-fast/status.js
+index 72cc294f7895a958c08a37fdfd1fa1f34136cc9a..3ecc391d4dbd78d3ce695107f61ae03238588a30 100644
+--- a/applications/luci-app-adblock-fast/htdocs/luci-static/resources/adblock-fast/status.js
++++ b/applications/luci-app-adblock-fast/htdocs/luci-static/resources/adblock-fast/status.js
+@@ -37,6 +37,15 @@ var pkg = {
+ 	isVersionMismatch: function (luci, pkg, rpcd) {
+ 		return luci !== pkg || pkg !== rpcd || luci !== rpcd;
+ 	},
++	// HTML-escape an untrusted scalar value with LuCI's %h format specifier so
++	// config-derived text reflected into status messages cannot inject markup
++	// when appended via innerHTML by E()/dom.create. Trusted array infos built
++	// in this file (e.g. anchor tags) are passed through unchanged.
++	escapeInfo: function (info) {
++		return Array.isArray(info)
++			? info
++			: info != null && info !== "" ? "%h".format(info) : info;
++	},
+ 	formatMessage: function (info, template) {
+ 		if (!template) return _("Unknown message") + "<br />";
+ 		return (
+@@ -371,8 +380,12 @@ var status = baseclass.extend({
+ 							},
+ 				ubus: {
+ 					packageCompat: initData.packageCompat || 0,
+-					errors: initData.errors ? [...initData.errors] : [],
+-					warnings: initData.warnings ? [...initData.warnings] : [],
++					errors: (initData.errors || []).map(function (e) {
++						return Object.assign({}, e, { info: pkg.escapeInfo(e.info) });
++					}),
++					warnings: (initData.warnings || []).map(function (e) {
++						return Object.assign({}, e, { info: pkg.escapeInfo(e.info) });
++					}),
+ 				},
+ 				cron: cronStatus?.[pkg.Name] || {
+ 					auto_update_enabled: false,
+diff --git a/applications/luci-app-ddns/root/usr/share/rpcd/ucode/ddns.uc b/applications/luci-app-ddns/root/usr/share/rpcd/ucode/ddns.uc
+index f8901a0a3050b35f85b04cc443f47f28e26efac3..68a74f0aa395c1378186ee39c5dd795877a04927 100644
+--- a/applications/luci-app-ddns/root/usr/share/rpcd/ucode/ddns.uc
++++ b/applications/luci-app-ddns/root/usr/share/rpcd/ucode/ddns.uc
+@@ -38,7 +38,7 @@ function trimnonewline(input) {
+ }
+ 
+ function get_date(seconds, format) {
+-	return trimnonewline( popen(`date -d @${seconds} "+${format}" 2>/dev/null`, 'r')?.read?.('line') );
++	return trimnonewline( popen(`date -d @${seconds} +${shellquote(format)} 2>/dev/null`, 'r')?.read?.('line') );
+ }
+ 
+ // convert epoch date to given format
+diff --git a/applications/luci-app-https-dns-proxy/Makefile b/applications/luci-app-https-dns-proxy/Makefile
+index f11739ad0b0c2e61eee0b1a8ea2a5902aec97e55..59698e8233b1d1c210527647b68ee33636d41018 100644
+--- a/applications/luci-app-https-dns-proxy/Makefile
++++ b/applications/luci-app-https-dns-proxy/Makefile
+@@ -7,7 +7,7 @@ PKG_NAME:=luci-app-https-dns-proxy
+ PKG_LICENSE:=AGPL-3.0-or-later
+ PKG_MAINTAINER:=Stan Grishin <stangri@melmac.ca>
+ PKG_VERSION:=2025.12.29
+-PKG_RELEASE:=4
++PKG_RELEASE:=5
+ 
+ LUCI_TITLE:=DNS Over HTTPS Proxy Web UI
+ LUCI_URL:=https://github.com/mossdef-org/luci-app-https-dns-proxy/
+diff --git a/applications/luci-app-https-dns-proxy/htdocs/luci-static/resources/https-dns-proxy/status.js b/applications/luci-app-https-dns-proxy/htdocs/luci-static/resources/https-dns-proxy/status.js
+index 9493c449a18879b2f6bf1f630c69d76687db3278..fdad1c811f190bed50c792398e3dfe991cabd7ee 100644
+--- a/applications/luci-app-https-dns-proxy/htdocs/luci-static/resources/https-dns-proxy/status.js
++++ b/applications/luci-app-https-dns-proxy/htdocs/luci-static/resources/https-dns-proxy/status.js
+@@ -18,7 +18,7 @@ var pkg = {
+ 	},
+ 	get URL() {
+ 		return (
+-			"https://docs.openwrt.melmac.ca/" +
++			"https://docs.mossdef.org/" +
+ 			pkg.Name +
+ 			"/" +
+ 			(pkg.ReadmeCompat ? pkg.ReadmeCompat + "/" : "")
+@@ -26,7 +26,7 @@ var pkg = {
+ 	},
+ 	get DonateURL() {
+ 		return (
+-			"https://docs.openwrt.melmac.ca/" +
++			"https://docs.mossdef.org/" +
+ 			pkg.Name +
+ 			"/" +
+ 			(pkg.ReadmeCompat ? pkg.ReadmeCompat + "/" : "") +
+@@ -53,6 +53,12 @@ var pkg = {
+ 		if (template) return template.replace(/{(\w+)}/g, (_, v) => args[v]);
+ 		return null;
+ 	},
++	// HTML-escape an untrusted scalar value with LuCI's %h format specifier so
++	// config-derived text (listen address, resolver URL) reflected into status
++	// cannot inject markup when appended via innerHTML by E()/dom.create.
++	escapeInfo: function (info) {
++		return info != null && info !== "" ? "%h".format(info) : info;
++	},
+ };
+ 
+ const getInitList = rpc.declare({
+@@ -274,18 +280,18 @@ var status = baseclass.extend({
+ 					if (address === "127.0.0.1")
+ 						text += _("%s%s%s proxy on port %s.%s").format(
+ 							"<strong>",
+-							name,
++							pkg.escapeInfo(name),
+ 							"</strong>",
+-							port,
++							pkg.escapeInfo(port),
+ 							"<br />"
+ 						);
+ 					else
+ 						text += _("%s%s%s proxy at %s on port %s.%s").format(
+ 							"<strong>",
+-							name,
++							pkg.escapeInfo(name),
+ 							"</strong>",
+-							address,
+-							port,
++							pkg.escapeInfo(address),
++							pkg.escapeInfo(port),
+ 							"<br />"
+ 						);
+ 				});
+diff --git a/applications/luci-app-lxc/root/usr/share/luci/menu.d/luci-app-lxc.json b/applications/luci-app-lxc/root/usr/share/luci/menu.d/luci-app-lxc.json
+index 0c1f9516c77a76825780adc8957649a48b9e8bc0..44c178b934fcd92075a006f43515880af500f1ce 100644
+--- a/applications/luci-app-lxc/root/usr/share/luci/menu.d/luci-app-lxc.json
++++ b/applications/luci-app-lxc/root/usr/share/luci/menu.d/luci-app-lxc.json
+@@ -11,7 +11,6 @@
+ 			}
+ 		}
+ 	},
+-
+ 	"admin/services/lxccm/overview": {
+ 		"title": "Overview",
+ 		"order": 10,
+@@ -20,66 +19,103 @@
+ 			"path": "lxc/overview"
+ 		},
+ 		"depends": {
+-			"acl": [ "luci-app-lxc" ]
++			"acl": [
++				"luci-app-lxc"
++			]
+ 		}
+ 	},
+-
+ 	"admin/services/lxc/lxc_create/*": {
+ 		"action": {
+ 			"type": "function",
+ 			"module": "luci.controller.lxc",
+ 			"function": "lxc_create"
+ 		},
++		"depends": {
++			"acl": [
++				"luci-app-lxc"
++			]
++		},
+ 		"auth": {
+-			"methods": [ "cookie:sysauth_https", "cookie:sysauth_http" ],
++			"methods": [
++				"cookie:sysauth_https",
++				"cookie:sysauth_http"
++			],
+ 			"login": true
+ 		}
+ 	},
+-
+ 	"admin/services/lxc/lxc_action/*": {
+ 		"action": {
+ 			"type": "function",
+ 			"module": "luci.controller.lxc",
+ 			"function": "lxc_action"
+ 		},
++		"depends": {
++			"acl": [
++				"luci-app-lxc"
++			]
++		},
+ 		"auth": {
+-			"methods": [ "cookie:sysauth_https", "cookie:sysauth_http" ],
++			"methods": [
++				"cookie:sysauth_https",
++				"cookie:sysauth_http"
++			],
+ 			"login": true
+ 		}
+ 	},
+-
+ 	"admin/services/lxc/lxc_get_downloadable/*": {
+ 		"action": {
+ 			"type": "function",
+ 			"module": "luci.controller.lxc",
+ 			"function": "lxc_get_downloadable"
+ 		},
++		"depends": {
++			"acl": [
++				"luci-app-lxc"
++			]
++		},
+ 		"auth": {
+-			"methods": [ "cookie:sysauth_https", "cookie:sysauth_http" ],
++			"methods": [
++				"cookie:sysauth_https",
++				"cookie:sysauth_http"
++			],
+ 			"login": true
+ 		}
+ 	},
+-
+ 	"admin/services/lxc/lxc_configuration_get/*": {
+ 		"action": {
+ 			"type": "function",
+ 			"module": "luci.controller.lxc",
+ 			"function": "lxc_configuration_get"
+ 		},
++		"depends": {
++			"acl": [
++				"luci-app-lxc"
++			]
++		},
+ 		"auth": {
+-			"methods": [ "cookie:sysauth_https", "cookie:sysauth_http" ],
++			"methods": [
++				"cookie:sysauth_https",
++				"cookie:sysauth_http"
++			],
+ 			"login": true
+ 		}
+ 	},
+-
+ 	"admin/services/lxc/lxc_configuration_set/*": {
+ 		"action": {
+ 			"type": "function",
+ 			"module": "luci.controller.lxc",
+ 			"function": "lxc_configuration_set"
+ 		},
++		"depends": {
++			"acl": [
++				"luci-app-lxc"
++			]
++		},
+ 		"auth": {
+-			"methods": [ "cookie:sysauth_https", "cookie:sysauth_http" ],
++			"methods": [
++				"cookie:sysauth_https",
++				"cookie:sysauth_http"
++			],
+ 			"login": true
+ 		}
+ 	}
+diff --git a/applications/luci-app-lxc/ucode/controller/lxc.uc b/applications/luci-app-lxc/ucode/controller/lxc.uc
+index 28d7748efa2748d0f4754f20c93efc3b6cbd2e03..1f4f041c7da60886c0e8b6696632e553ab86cc1b 100644
+--- a/applications/luci-app-lxc/ucode/controller/lxc.uc
++++ b/applications/luci-app-lxc/ucode/controller/lxc.uc
+@@ -18,7 +18,9 @@ function shellquote(value) {
+ }
+ 
+ function is_valid_lxc_name(value) {
+-	return type(value) == 'string' && match(value, /^[A-Za-z0-9._-]{1,64}$/) != null;
++	// LXC container names: start with alphanumeric or underscore, followed by
++	// alphanumeric, underscore, dash. No periods, no slashes, no leading dash
++	return type(value) == 'string' && match(value, /^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$/) != null;
+ }
+ 
+ function is_valid_lxc_template(value) {
+@@ -49,7 +51,7 @@ const LXCController = {
+ 	lxc_get_downloadable: function() {
+ 		let target = this.lxc_get_arch_target(LXC_URL);
+ 		let templates = [];
+-		let content = fs.popen(`sh /usr/share/lxc/templates/lxc-download --list --server ${LXC_URL} 2>/dev/null`, 'r').read('all');
++		let content = fs.popen(`sh /usr/share/lxc/templates/lxc-download --list --server ${shellquote(LXC_URL)} 2>/dev/null`, 'r').read('all');
+ 		content = split(content, '\n');
+ 		for (let line in content) {
+ 			let arr = match(line, /^(\S+)\s+(\S+)\s+(\S+)\s+default\s+(\S+)\s*$/);
+@@ -80,7 +82,7 @@ const LXCController = {
+ 		let arr = match(lxc_template, /^(.+):(.+)$/);
+ 		let lxc_dist = arr[1], lxc_release = arr[2];
+ 
+-		system(`/usr/bin/lxc-create --quiet --name ${shellquote(lxc_name)} --bdev best --template download -- --dist ${shellquote(lxc_dist)} --release ${shellquote(lxc_release)} --arch ${this.lxc_get_arch_target(LXC_URL)} --server ${LXC_URL}`);
++		system(`/usr/bin/lxc-create --quiet --name ${shellquote(lxc_name)} --bdev best --template download -- --dist ${shellquote(lxc_dist)} --release ${shellquote(lxc_release)} --arch ${this.lxc_get_arch_target(LXC_URL)} --server ${shellquote(LXC_URL)}`);
+ 
+ 		while (fs.access(path + lxc_name + '/partial')) {
+ 			sleep(1000);
+@@ -123,23 +125,51 @@ const LXCController = {
+ 	},
+ 
+ 	lxc_configuration_get: function(lxc_name) {
+-		let content = fs.readfile(this.lxc_get_config_path() + lxc_name + '/config');
+-
+ 		http.prepare_content('text/plain');
++
++		// Re-validate before fs.readfile as lxc_name,
++		// escapes the lxcpath base and reaches arbitrary files
++		if (!is_valid_lxc_name(lxc_name)) {
++			http.status(400, 'Bad Request');
++			return;
++		}
++
++		// lxc_get_config_path() returns an 'lxc error: …' string on failure
++		// rather than null. Refuse to proceed instead of concatenating that
++		// into a real filesystem path
++		let base = this.lxc_get_config_path();
++		if (!base || index(base, 'lxc error') == 0) {
++			http.status(500, base);
++			return;
++		}
++		let content = fs.readfile(base + lxc_name + '/config');
+ 		http.write(content);
+ 	},
+ 
+ 	lxc_configuration_set: function(lxc_name) {
+ 		http.prepare_content('text/plain');
+ 
++		// Re-validate before fs.writefile as lxc_name,
++		// escapes the lxcpath
++		if (!is_valid_lxc_name(lxc_name)) {
++			http.status(400, 'Bad Request');
++			return;
++		}
++
++		// lxc_get_config_path() returns an 'lxc error: …' string on failure
++		// rather than null. Refuse to proceed instead of concatenating that
++		// into a real filesystem path
++		let base = this.lxc_get_config_path();
++		if (!base || index(base, 'lxc error') == 0) {
++			http.status(500, base);
++			return;
++		}
+ 		let lxc_configuration = http.formvalue('lxc_conf');
+ 		lxc_configuration = http.urldecode(lxc_configuration, true);
+ 		if (!lxc_configuration) {
+ 			return 'lxc error: config formvalue is empty';
+ 		}
+-
+-		fs.writefile(this.lxc_get_config_path() + lxc_name + '/config', lxc_configuration);
+-
++		fs.writefile(base + lxc_name + '/config', lxc_configuration);
+ 		http.write('0');
+ 	},
+ 
+diff --git a/modules/luci-base/ucode/dispatcher.uc b/modules/luci-base/ucode/dispatcher.uc
+index 0b31a38a10e0a6642575a257aeb9430a4cd43e1d..99712b85e7bd1a22f300b00403bd66621b3d40f4 100644
+--- a/modules/luci-base/ucode/dispatcher.uc
++++ b/modules/luci-base/ucode/dispatcher.uc
+@@ -11,7 +11,7 @@ import { openlog, syslog, closelog, LOG_INFO, LOG_WARNING, LOG_AUTHPRIV } from '
+ import { hash, load_catalog, change_catalog, translate, ntranslate, getuid } from 'luci.core';
+ import { revision as luciversion, branch as luciname } from 'luci.version';
+ import { default as LuCIRuntime } from 'luci.runtime';
+-import { urldecode } from 'luci.http';
++import { urldecode, urlencode } from 'luci.http';
+ 
+ let ubus = connect();
+ let uci = cursor();
+@@ -508,14 +508,14 @@ function session_setup(user, pass, path) {
+ 			ubus_rpc_session: login.ubus_rpc_session,
+ 			values: { token: randomid(16) }
+ 		});
+-		syslog(LOG_INFO|LOG_AUTHPRIV, sprintf("luci: accepted login on /%s for %s from %s",
+-			join('/', path), user || "?", http.getenv("REMOTE_ADDR") || "?"));
++		syslog(LOG_INFO|LOG_AUTHPRIV, "luci: accepted login on /%s for %s from %s",
++			join('/', map(path, p => urlencode(p))), urlencode(user || "?"), http.getenv("REMOTE_ADDR") || "?");
+ 
+ 		return session_retrieve(login.ubus_rpc_session);
+ 	}
+ 
+-	syslog(LOG_WARNING|LOG_AUTHPRIV, sprintf("luci: failed login on /%s for %s from %s",
+-		join('/', path), user || "?", http.getenv("REMOTE_ADDR") || "?"));
++	syslog(LOG_WARNING|LOG_AUTHPRIV, "luci: failed login on /%s for %s from %s",
++		join('/', map(path, p => urlencode(p))), urlencode(user || "?"), http.getenv("REMOTE_ADDR") || "?");
+ 
+ 	closelog();
+ }
