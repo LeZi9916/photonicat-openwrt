@@ -124,7 +124,12 @@ sub download_cmd {
 	my $filename = shift;
 
 	if ($download_tool eq "curl") {
-		return (qw(curl -f --connect-timeout 5 --retry 3 --location),
+		# --connect-timeout only covers the TCP handshake. When a mirror accepts
+		# the connection but stops sending (sources.openwrt.org does this), plain
+		# curl waits forever and the whole download target hangs. Abort a stalled
+		# transfer after 20s at <1 KB/s so the next mirror / GitHub fallback runs.
+		return (qw(curl -f --connect-timeout 5 --retry 3 --location
+			--speed-limit 1024 --speed-time 20),
 			$check_certificate ? () : '--insecure',
 			shellwords($ENV{CURL_OPTIONS} || ''),
 			$url);
