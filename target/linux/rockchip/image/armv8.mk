@@ -18,7 +18,9 @@ define Device/ariaboard_photonicat
   SOC := rk3568
   UBOOT_DEVICE_NAME := photonicat-rk3568
   IMAGE/sysupgrade.img.gz := boot-common | boot-script | pine64-img | gzip | append-metadata
-  DEVICE_PACKAGES := photonicat-firmware kmod-drm-rockchip kmod-ath10k kmod-ath10k-sdio pcat-manager-v1 wpad
+  DEVICE_PACKAGES := ath10k-firmware-qca9377-sdio kmod-ath10k kmod-ath10k-sdio \
+	kmod-drm-rockchip wpad-basic-mbedtls comgt-ncm umbim uqmi \
+	-autocore-arm -automount -ethtool -haveged -htop
 endef
 TARGET_DEVICES += ariaboard_photonicat
 
@@ -29,6 +31,7 @@ define Device/ariaboard_photonicat2
   DEVICE_DTS := rockchip/rk3576-photonicat2
   UBOOT_DEVICE_NAME := photonicat2-rk3576
   IMAGE/sysupgrade.img.gz := boot-common | boot-script rk3576 | pine64-img | gzip | append-metadata
+  DEVICE_PACKAGES := pcat2-defaults
 endef
 TARGET_DEVICES += ariaboard_photonicat2
 

@@ -37,7 +37,7 @@ Photonicat 2，在原有基础上进行了多方面的增强与升级：
 
 1. **不要用 root 用户进行编译**
 2. 国内用户编译前最好准备好梯子
-3. 默认登录IP 172.16.0.1 密码 photonicat
+3. Photonicat v1 全新安装后使用 OpenWrt 默认管理地址 `192.168.1.1`，首次登录时设置 root 密码。Photonicat v2 的默认登录 IP 为 `172.16.0.1`，密码为 `photonicat`。
 
 ## 编译命令
 
