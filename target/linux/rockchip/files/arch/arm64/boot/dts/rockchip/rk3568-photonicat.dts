@@ -24,6 +24,21 @@
 		stdout-path = "serial2:1500000n8";
 	};
 
+	cpus {
+		idle-states {
+			entry-method = "psci";
+
+			CPU_SLEEP: cpu-sleep {
+				compatible = "arm,idle-state";
+				arm,psci-suspend-param = <0x0010000>;
+				entry-latency-us = <100>;
+				exit-latency-us = <120>;
+				local-timer-stop;
+				min-residency-us = <1000>;
+			};
+		};
+	};
+
 	gpio-leds {
 		compatible = "gpio-leds";
 
@@ -276,18 +291,22 @@
 };
 
 &cpu0 {
+	cpu-idle-states = <&CPU_SLEEP>;
 	cpu-supply = <&vdd_cpu>;
 };
 
 &cpu1 {
+	cpu-idle-states = <&CPU_SLEEP>;
 	cpu-supply = <&vdd_cpu>;
 };
 
 &cpu2 {
+	cpu-idle-states = <&CPU_SLEEP>;
 	cpu-supply = <&vdd_cpu>;
 };
 
 &cpu3 {
+	cpu-idle-states = <&CPU_SLEEP>;
 	cpu-supply = <&vdd_cpu>;
 };
 
