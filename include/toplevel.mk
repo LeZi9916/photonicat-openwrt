@@ -8,6 +8,14 @@ export IS_TTY=$(if $(MAKE_TERMOUT),1,0)
 
 include $(TOPDIR)/include/verbose.mk
 
+# WSL appends the Windows PATH to the Linux one. Those entries contain spaces
+# ("Program Files") and parentheses ("Intel(R)"), which break the unquoted
+# PATH=...:$(PATH) assignments used by include/u-boot.mk, include/image-commands.mk
+# and several target Makefiles. Strip /mnt/* from PATH for the build.
+# Filtered line-wise: make's word splitting would otherwise cut entries that
+# contain spaces into pieces and keep the fragments.
+export PATH := $(shell printf '%s' "$$PATH" | tr ':' '\n' | grep -v '^/mnt/' | paste -sd: -)
+
 ifeq ($(SDK),1)
   include $(TOPDIR)/include/version.mk
 else
