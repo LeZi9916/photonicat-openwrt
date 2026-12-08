@@ -447,7 +447,7 @@ $(eval $(call Download,rk3588-ddr))
 
 define Build/Prepare
 	$(call Build/Prepare/Default)
-	$(CP) $(DL_DIR)/rk3588_ddr_lp4_2112MHz_lp5_2400MHz_v1.18.bin $(STAGING_DIR_IMAGE)/
+	$(CP) $(DL_DIR)/rk3588_ddr_lp4_2112MHz_lp5_2400MHz_v1.24.bin $(STAGING_DIR_IMAGE)/
 endef
 
 define Build/Configure
