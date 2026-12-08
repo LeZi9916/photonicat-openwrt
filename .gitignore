@@ -33,3 +33,5 @@ git-src
 .vscode*
 /base-extras/
 /target/linux/rockchip/armv8/base-files/etc/rom-version
+/private-key.pem
+/public-key.pem
