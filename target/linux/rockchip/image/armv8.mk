@@ -20,6 +20,7 @@ define Device/ariaboard_photonicat
   IMAGE/sysupgrade.img.gz := boot-common | boot-script | pine64-img | gzip | append-metadata
   DEVICE_PACKAGES := ath10k-firmware-qca9377-sdio kmod-ath10k kmod-ath10k-sdio \
 	kmod-drm-rockchip wpad-basic-mbedtls comgt-ncm umbim uqmi \
+	photonicat-manager luci-app-photonicat-manager \
 	-autocore-arm -automount -ethtool -haveged -htop
 endef
 TARGET_DEVICES += ariaboard_photonicat

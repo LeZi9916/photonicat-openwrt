@@ -57,6 +57,8 @@ Photonicat 2，在原有基础上进行了多方面的增强与升级：
    swig texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev llvm
    ```
 
+   Photonicat v1 默认包含 `photonicat-manager` 和 `luci-app-photonicat-manager`。守护进程使用 NativeAOT，编译 v1 默认镜像需要在 Linux 构建主机上安装 [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)（11.0.100 或更新的 11.0 SDK），并确保 `dotnet` 在 `PATH` 中。
+
 3. 下载源代码，更新 feeds 并选择配置
 
    ```bash

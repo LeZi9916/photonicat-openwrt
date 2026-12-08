@@ -603,6 +603,8 @@
 		pm-version = <1>;
 		power-gpio = <&gpio1 RK_PB2 GPIO_ACTIVE_HIGH>;
 		force-poweroff-timeout = <60>;
+		/* The userspace PMU daemon opens this port as /dev/ttyS4. */
+		status = "disabled";
 
 		charger {
 			monitored-battery = <&battery>;
