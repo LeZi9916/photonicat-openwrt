@@ -38,12 +38,16 @@ STRIP:=:
 
 include $(INCLUDE_DIR)/package.mk
 
-WCN7850_URL:=https://web.git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/ath12k/WCN7850/hw2.0
+# kernel.org's cgit now sits behind an Anubis anti-bot gate: a plain curl/wget
+# gets HTTP 200 plus a ~7 KB JavaScript challenge page instead of the blob, so
+# the download looks successful and then dies in the HASH check. The official
+# GitLab mirror serves the same tag's raw blobs to plain HTTP clients.
+WCN7850_URL:=https://gitlab.com/kernel-firmware/linux-firmware/-/raw/$(PKG_VERSION)/ath12k/WCN7850/hw2.0
 
 define Download/wcn7850_amss
   FILE:=wcn7850-hw2.0-amss-$(PKG_VERSION).bin
   URL:=$(WCN7850_URL)
-  URL_FILE:=amss.bin?h=$(PKG_VERSION)
+  URL_FILE:=amss.bin
   HASH:=43aadfd3df887f27de74020273aee484bac6a31dd53068f91baf2a9b094d6a68
 endef
 $(eval $(call Download,wcn7850_amss))
@@ -51,7 +55,7 @@ $(eval $(call Download,wcn7850_amss))
 define Download/wcn7850_m3
   FILE:=wcn7850-hw2.0-m3-$(PKG_VERSION).bin
   URL:=$(WCN7850_URL)
-  URL_FILE:=m3.bin?h=$(PKG_VERSION)
+  URL_FILE:=m3.bin
   HASH:=0e72f44df7defc269fe92dcea25d4d409046c04b77d41c510c52879b3dfc1055
 endef
 $(eval $(call Download,wcn7850_m3))
@@ -59,7 +63,7 @@ $(eval $(call Download,wcn7850_m3))
 define Download/wcn7850_board
   FILE:=wcn7850-hw2.0-board-2-$(PKG_VERSION).bin
   URL:=$(WCN7850_URL)
-  URL_FILE:=board-2.bin?h=$(PKG_VERSION)
+  URL_FILE:=board-2.bin
   HASH:=1abee7132dbccb523cca44a8de4e8968aa7bf5a5fcc032c338f687f94ea5bf4e
 endef
 $(eval $(call Download,wcn7850_board))
