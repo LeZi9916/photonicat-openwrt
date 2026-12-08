@@ -11,7 +11,12 @@ PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/rockchip-linux/rkbin.git
 PKG_SOURCE_DATE:=2026-06-26
 PKG_SOURCE_VERSION:=3e288fe814e059dd06833495f845cab04ac20a5c
-PKG_MIRROR_HASH:=966d8d8730caf2cba01ac1d39dd6f20cdd5f8ee30daa9ff917d02a93950d848f
+# The hash inherited from upstream does not match the tarball this tree
+# regenerates from the pinned commit, and no OpenWrt/ImmortalWrt mirror
+# carries it (both answer 404). tools/zstd 1.5.7 regenerates the tarball
+# byte-identically to the value below, so pin that instead of dropping
+# verification entirely.
+PKG_MIRROR_HASH:=ee6da6a3aa4d2288577347b0cca8bdc6f3b3bc488235a345e33c4201989568ce
 
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Tianling Shen <cnsztl@immortalwrt.org>
