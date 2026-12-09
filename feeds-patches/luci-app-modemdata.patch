@@ -1,0 +1,13 @@
+diff --git a/luci-app-modemdata/Makefile b/luci-app-modemdata/Makefile
+index f3723c6..527250e 100644
+--- a/luci-app-modemdata/Makefile
++++ b/luci-app-modemdata/Makefile
+@@ -12,7 +12,7 @@ PKG_RELEASE:=20260709
+ LUCI_TITLE:=LuCI JS Support for modemdata application
+ MAINTAINER:=Rafał Wabik <4Rafal@gmail.com>
+ LUCI_DESCRIPTION:=Detailed information about the cellular modem and parameters of the mobile internet connection.
+-LUCI_DEPENDS:=+sms-tool +comgt +@BUSYBOX_DEFAULT_AWK +modemdata
++LUCI_DEPENDS:=+sms-tool +@BUSYBOX_DEFAULT_AWK +modemdata
+ LUCI_PKGARCH:=all
+ 
+ include $(TOPDIR)/feeds/luci/luci.mk

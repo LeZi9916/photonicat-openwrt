@@ -1,0 +1,13 @@
+diff --git a/modemdata/Makefile b/modemdata/Makefile
+index 3b1343c..de19d1d 100644
+--- a/modemdata/Makefile
++++ b/modemdata/Makefile
+@@ -12,7 +12,7 @@ define Package/modemdata
+ 	TITLE:=Detailed information about the cellular modem
+ 	MAINTAINER:=Cezary Jackiewicz <cezary@eko.one.pl>
+ 	PKGARCH:=all
+-	DEPENDS:=+@BUSYBOX_DEFAULT_AWK +comgt +jsonfilter +sms-tool
++	DEPENDS:=+@BUSYBOX_DEFAULT_AWK +jsonfilter +sms-tool
+ endef
+ 
+ define Build/Compile
