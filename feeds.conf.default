@@ -14,6 +14,7 @@ src-git video https://github.com/openwrt/video.git;openwrt-25.12
 # actually call it, so the patches remove the stale dependency. The sms-tool
 # copy bundled in luci-app-sms-tool-js is dropped as well, feeds/packages
 # already ships that package - two definitions would collide.
+src-git modemband https://github.com/obsy/modemband.git^0a70ccfd06cd5915574b8b709ec841558f738b8a
 src-git --patch=feeds-patches/modemdata.patch modemdata https://github.com/obsy/modemdata.git^fbdc0b6a720647642e99c6fc8db933a767c9ead0
 src-git --patch=feeds-patches/luci-app-modemdata.patch 4iceg_modemdata https://github.com/4IceG/luci-app-modemdata.git^502bc313bbb3fd878368fcb8d5c2db28f66dc3d4
 src-git 4iceg_modemband https://github.com/4IceG/luci-app-modemband.git^9d2477269726be7b40f4b9f526f1ca25c6b748ff
