@@ -35,3 +35,6 @@ git-src
 /target/linux/rockchip/armv8/base-files/etc/rom-version
 /private-key.pem
 /public-key.pem
+/.config.bak-*
+/feeds.conf.default.bak-*
+/gcm-diagnose.log
