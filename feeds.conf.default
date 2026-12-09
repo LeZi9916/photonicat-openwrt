@@ -1,6 +1,21 @@
-# Keep the Photonicat feeds and apply the OpenWrt 25.12.6 backports at checkout.
-src-git --patch=feeds-patches/packages-25.12.6.patch packages https://github.com/photonicat/rockchip_rk3568_openwrt_packages.git^f49193942627e19cca84be31d0bd3f193e0d06f5
-src-git --patch=feeds-patches/luci-25.12.6.patch luci https://github.com/photonicat/rockchip_rk3568_openwrt_luci.git^110a87160c121bdc8cb0a7b7479994029feb0deb
-src-git routing https://github.com/photonicat/rockchip_rk3568_openwrt_routing.git;openwrt-25.12
-src-git telephony https://github.com/photonicat/rockchip_rk3568_openwrt_telephony.git;openwrt-25.12
-src-git video https://github.com/photonicat/rockchip_rk3568_openwrt_video.git;openwrt-25.12
+# OpenWrt 25.12 official feeds.
+# The Photonicat forks (packages/luci/routing/telephony/video) and their
+# feeds-patches/*-25.12.6.patch backports are dropped: upstream openwrt-25.12
+# is newer than the fork snapshot those patches were generated against, so the
+# patches no longer apply.
+src-git packages https://github.com/openwrt/packages.git;openwrt-25.12
+src-git luci https://github.com/openwrt/luci.git;openwrt-25.12
+src-git routing https://github.com/openwrt/routing.git;openwrt-25.12
+src-git telephony https://github.com/openwrt/telephony.git;openwrt-25.12
+src-git video https://github.com/openwrt/video.git;openwrt-25.12
+
+# 4IceG modem apps: ModemData / ModemBand / AT commands / SMS tool JS.
+# comgt was dropped from the OpenWrt package feed and none of these packages
+# actually call it, so the patches remove the stale dependency. The sms-tool
+# copy bundled in luci-app-sms-tool-js is dropped as well, feeds/packages
+# already ships that package - two definitions would collide.
+src-git --patch=feeds-patches/modemdata.patch modemdata https://github.com/obsy/modemdata.git^fbdc0b6a720647642e99c6fc8db933a767c9ead0
+src-git --patch=feeds-patches/luci-app-modemdata.patch 4iceg_modemdata https://github.com/4IceG/luci-app-modemdata.git^502bc313bbb3fd878368fcb8d5c2db28f66dc3d4
+src-git 4iceg_modemband https://github.com/4IceG/luci-app-modemband.git^9d2477269726be7b40f4b9f526f1ca25c6b748ff
+src-git 4iceg_atcommands https://github.com/4IceG/luci-app-atcommands.git^5bc400c523c9331b19761d3ef95624e244161eb3
+src-git --patch=feeds-patches/luci-app-sms-tool-js.patch 4iceg_sms_tool_js https://github.com/4IceG/luci-app-sms-tool-js.git^a05daae5d4c5d91205bbdb6aa1930145d98e4481
