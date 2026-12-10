@@ -630,12 +630,17 @@
 };
 
 &usb_host1_xhci {
-	phys = <&usb2phy0_host>;
+	/*
+	 * M.2 slot for the WWAN module. Keep both PHYs bound so the port can
+	 * train a SuperSpeed (USB 3.x) link: combphy1 supplies the USB3 lane,
+	 * usb2phy0_host the USB2 fallback. With only the USB2 PHY bound and
+	 * "maximum-speed" capped at high-speed, an RM520N-GL enumerates as a
+	 * 480 Mbps device and the USB3 lane stays idle.
+	 */
+	phys = <&usb2phy0_host>, <&combphy1 PHY_TYPE_USB3>;
 	extcon = <&usb2phy0>;
-	phy-names = "usb2-phy";
-	maximum-speed = "high-speed";
+	phy-names = "usb2-phy", "usb3-phy";
 	status = "okay";
-
 };
 
 &usb_host1_ehci {
